@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Bank Dashboard</title>
+    <!-- Google Fonts - Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'montserrat': ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 2s linear infinite',
+                        'pulse-scale': 'pulseScale 1.5s ease-in-out infinite',
+                        'loading-dots': 'loadingDots 1.4s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in',
+                    },
+                    keyframes: {
+                        pulseScale: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.1)', opacity: '0.8' }
+                        },
+                        loadingDots: {
+                            '0%, 20%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.2)', opacity: '0.7' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="font-montserrat bg-gray-50">
+    <!-- Universal Loading Screen -->
+    <div id="universalLoader"
+        class="fixed inset-0 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 flex items-center justify-center z-[60]">
+        <div class="text-center text-white">
+            <!-- Loading Spinner -->
+            <div class="relative w-20 h-20 mx-auto mb-6">
+                <!-- Outer Ring -->
+                <div class="absolute inset-0 border-4 border-white/20 rounded-full"></div>
+                <!-- Spinning Ring -->
+                <div class="absolute inset-0 border-4 border-transparent border-t-white rounded-full animate-spin-slow">
+                </div>
+                <!-- Inner Pulsing Circle -->
+                <div
+                    class="absolute inset-2 bg-white/10 rounded-full animate-pulse-scale flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">B</span>
+                </div>
+            </div>
+
+            <!-- Loading Text -->
+            <h2 class="text-xl font-semibold mb-4">Beta Bank</h2>
+            <p class="text-blue-200 mb-6">Loading your dashboard...</p>
+
+            <!-- Loading Dots -->
+            <div class="flex justify-center space-x-2">
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.2s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.4s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.6s;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-container min-h-screen max-w-md mx-auto bg-white relative">
+        {% csrf_token %}
+
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-6 text-white">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center mr-3">
+                        <span class="text-blue-600 font-bold text-sm">B</span>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-lg hidden">Beta Bank</span>
+                        <p class="text-blue-100 text-sm">Welcome, {{ user.username }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <div class="relative">
+                        <button id="notificationButton"
+                            class="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="bell" class="w-5 h-5"></i>
+                        </button>
+                        <!-- Notification Badge -->
+                        {% if unread_count > 0 %}
+                        <span id="notificationBadge"
+                            class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold animate-pulse">
+                            {{ unread_count|default:0 }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="relative">
+                        <button id="supportButton"
+                            class="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="phone" class="w-5 h-5"></i>
+                        </button>
+                        <!-- Support Bubbles -->
+                        <div id="supportBubbles" class="absolute top-12 right-0 hidden space-y-2 z-10">
+                            <div class="bg-white rounded-lg shadow-lg p-3 min-w-48">
+                                <a href="https://t.me/betabank_support" target="_blank"
+                                    class="block text-sm text-gray-700 hover:text-blue-600 mb-2">
+                                    <i data-feather="message-circle" class="w-4 h-4 inline mr-2"></i>
+                                    Telegram Support
+                                </a>
+                                <a href="https://tigo.com/support" target="_blank"
+                                    class="block text-sm text-gray-700 hover:text-blue-600">
+                                    <i data-feather="phone" class="w-4 h-4 inline mr-2"></i>
+                                    Phone Support
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="historyButton" class="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                        <i data-feather="clock" class="w-5 h-5"></i>
+                    </button>
+                    <a href="{% url 'accounts:logout' %}"
+                        class="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors" title="Logout">
+                        <i data-feather="log-out" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Account Balance -->
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-2">
+                    <p class="text-blue-100 text-sm sm:text-base mr-2">Total Balance</p>
+                    <button id="toggleBalance"
+                        class="p-1 sm:p-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors touch-manipulation">
+                        <i data-feather="eye" class="w-4 h-4 sm:w-5 sm:h-5" id="eyeIcon"></i>
+                    </button>
+                </div>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-1" id="balanceAmount">${{
+                    wallet.balance|floatformat:2 }}</h2>
+                <p class="text-blue-100 text-xs sm:text-sm">Account: <span id="accountNumber">{{
+                        account_number_formatted }}</span></p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="px-4 py-6 pb-24">
+            <!-- Quick Actions -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h3>
+                <div class="grid grid-cols-3 gap-4">
+                    <button id="transferButton"
+                        class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow block">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i data-feather="arrow-up-right" class="w-6 h-6 text-green-600"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700">Transfer</p>
+                    </button>
+
+                    <a href="{% url 'banking:withdraw' %}"
+                        class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow block">
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i data-feather="arrow-down-left" class="w-6 h-6 text-red-600"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700">Withdraw</p>
+                    </a>
+
+                    <a href="{% url 'banking:deposit' %}"
+                        class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow block">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i data-feather="plus" class="w-6 h-6 text-blue-600"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700">Deposit</p>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Other Services -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Other Services</h3>
+                <div class="space-y-3">
+                    <button id="loanButton"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mr-4">
+                                <i data-feather="dollar-sign" class="w-6 h-6 text-purple-600"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-800">Loan</p>
+                                <p class="text-sm text-gray-500">Apply for personal or business loans</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400 ml-auto"></i>
+                        </div>
+                    </button>
+
+                    <a href="{% url 'banking:service_payment' %}"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow block">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mr-4">
+                                <i data-feather="credit-card" class="w-6 h-6 text-orange-600"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-800">Service Payment</p>
+                                <p class="text-sm text-gray-500">Pay bills and utilities</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400 ml-auto"></i>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Recent Transactions</h3>
+                    <a href="{% url 'banking:transactions' %}" class="text-blue-600 text-sm font-medium">View
+                        All</a>
+                </div>
+                <div class="space-y-3">
+                    {% if recent_transactions %}
+                    {% for transaction in recent_transactions %}
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                {% if transaction.transaction_type == 'deposit' %}
+                                {% if transaction.status == 'completed' %}
+                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                    <i data-feather="arrow-down-left" class="w-5 h-5 text-green-600"></i>
+                                </div>
+                                {% elif transaction.status == 'pending' or transaction.status == 'processing' %}
+                                <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-3">
+                                    <i data-feather="clock" class="w-5 h-5 text-yellow-600"></i>
+                                </div>
+                                {% else %}
+                                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                                    <i data-feather="x-circle" class="w-5 h-5 text-red-600"></i>
+                                </div>
+                                {% endif %}
+                                {% elif transaction.transaction_type == 'transfer_received' or
+                                transaction.transaction_type == 'refund' %}
+                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                    <i data-feather="arrow-down-left" class="w-5 h-5 text-green-600"></i>
+                                </div>
+                                {% else %}
+                                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                                    <i data-feather="arrow-up-right" class="w-5 h-5 text-red-600"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <p class="font-medium text-gray-800">
+                                        {% if transaction.transaction_type == 'transfer_sent' %}
+                                        Transfer to {{ transaction.recipient_name|default:"Unknown" }}
+                                        {% elif transaction.transaction_type == 'transfer_received' %}
+                                        Transfer from {{ transaction.recipient_name|default:"Unknown" }}
+                                        {% elif transaction.transaction_type == 'deposit' %}
+                                        Deposit
+                                        {% if transaction.status == 'pending' or transaction.status == 'processing' %}
+                                        <span
+                                            class="text-xs bg-yellow-100 text-yellow-600 px-2 py-1 rounded-full ml-2">Processing</span>
+                                        {% elif transaction.status == 'completed' %}
+                                        <span
+                                            class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded-full ml-2">Completed</span>
+                                        {% elif transaction.status == 'failed' or transaction.status == 'cancelled' %}
+                                        <span class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full ml-2">{{
+                                            transaction.status|title }}</span>
+                                        {% endif %}
+                                        {% elif transaction.transaction_type == 'withdrawal' %}
+                                        Withdrawal
+                                        {% elif transaction.transaction_type == 'payment' %}
+                                        Payment
+                                        {% elif transaction.transaction_type == 'refund' %}
+                                        Refund
+                                        {% else %}
+                                        {{ transaction.description|default:"Transaction" }}
+                                        {% endif %}
+                                    </p>
+                                    <p class="text-sm text-gray-500">{{ transaction.created_at|date:"M j, Y - g:i A" }}
+                                    </p>
+                                </div>
+                            </div>
+                            {% if transaction.transaction_type == 'deposit' %}
+                            {% if transaction.status == 'completed' %}
+                            <span class="font-semibold text-green-600">+${{ transaction.amount|floatformat:2 }}</span>
+                            {% elif transaction.status == 'pending' or transaction.status == 'processing' %}
+                            <span class="font-semibold text-yellow-600">+${{ transaction.amount|floatformat:2 }}</span>
+                            {% else %}
+                            <span class="font-semibold text-red-600">+${{ transaction.amount|floatformat:2 }}</span>
+                            {% endif %}
+                            {% elif transaction.transaction_type == 'transfer_received' or transaction.transaction_type
+                            == 'refund' %}
+                            <span class="font-semibold text-green-600">+${{ transaction.amount|floatformat:2 }}</span>
+                            {% else %}
+                            <span class="font-semibold text-red-600">-${{ transaction.amount|floatformat:2 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center">
+                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i data-feather="credit-card" class="w-8 h-8 text-gray-400"></i>
+                        </div>
+                        <p class="text-gray-500 text-sm">No recent transactions</p>
+                        <p class="text-gray-400 text-xs mt-1">Start using your account to see transaction history</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav
+            class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-4 py-2">
+            <div class="flex items-center justify-around">
+                <a href="{% url 'banking:dashboard' %}" class="flex flex-col items-center py-2 px-4 text-blue-600">
+                    <i data-feather="home" class="w-6 h-6 mb-1"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </a>
+
+                <a href="{% url 'banking:cards' %}"
+                    class="flex flex-col items-center py-2 px-4 text-gray-400 hover:text-gray-600">
+                    <i data-feather="credit-card" class="w-6 h-6 mb-1"></i>
+                    <span class="text-xs font-medium">Cards</span>
+                </a>
+
+                <a href="{% url 'accounts:settings' %}"
+                    class="flex flex-col items-center py-2 px-4 text-gray-400 hover:text-gray-600">
+                    <i data-feather="settings" class="w-6 h-6 mb-1"></i>
+                    <span class="text-xs font-medium">Settings</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Notification Full Page Popup -->
+        <div id="notificationPopup" class="fixed inset-0 bg-white z-50 hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-xl font-semibold">Notifications</h1>
+                    <div class="flex items-center space-x-2">
+                        {% if unread_count > 0 %}
+                        <button id="markAllReadBtn"
+                            class="text-sm bg-white/20 px-3 py-1 rounded-full hover:bg-white/30 transition-colors">
+                            Mark All Read
+                        </button>
+                        {% endif %}
+                        <button id="closeNotificationPopup"
+                            class="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Content -->
+            <div class="px-4 py-6 max-h-screen overflow-y-auto pb-20">
+                {% if recent_notifications %}
+                {% for notification in recent_notifications %}
+                <div class="mb-4 notification-item" data-notification-id="{{ notification.notification_id }}">
+                    <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                        <div class="flex items-start">
+                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center mr-3 mt-1">
+                                <i data-feather="bell" class="w-4 h-4 text-white"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <p class="font-medium text-gray-800">{{ notification.title }}</p>
+                                        <p class="text-sm text-gray-600 mt-1">{{ notification.message }}</p>
+                                        <p class="text-xs text-gray-500 mt-2">{{ notification.created_at|timesince }}
+                                            ago</p>
+                                    </div>
+                                    <div class="flex items-center space-x-2 ml-4">
+                                        {% if not notification.is_read %}
+                                        <span class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></span>
+                                        <button
+                                            class="mark-read-btn text-xs text-blue-600 hover:text-blue-800 font-medium"
+                                            data-notification-id="{{ notification.notification_id }}">
+                                            Mark Read
+                                        </button>
+                                        {% else %}
+                                        <span class="text-xs text-gray-400">Read</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-8">
+                    <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="bell-off" class="w-8 h-8 text-gray-400"></i>
+                    </div>
+                    <p class="text-gray-500">No notifications yet</p>
+                    <p class="text-gray-400 text-sm mt-1">We'll notify you of important account activities</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Transaction History Full Page Popup -->
+        <div id="historyPopup" class="fixed inset-0 bg-white z-50 hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-xl font-semibold">Transaction History</h1>
+                    <button id="closeHistoryPopup"
+                        class="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                        <i data-feather="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Transaction Content -->
+            <div class="px-4 py-6 max-h-screen overflow-y-auto pb-20">
+                {% if all_transactions %}
+                {% regroup all_transactions by created_at.date as transactions_by_date %}
+
+                {% for date_group in transactions_by_date %}
+                <div class="mb-6">
+                    <h3 class="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wide">
+                        {% if date_group.grouper == today_date %}
+                        Today
+                        {% elif date_group.grouper == yesterday_date %}
+                        Yesterday
+                        {% else %}
+                        {{ date_group.grouper|date:"F j, Y" }}
+                        {% endif %}
+                    </h3>
+                    <div class="space-y-3">
+                        {% for transaction in date_group.list %}
+                        <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div
+                                        class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                        <i data-feather="dollar-sign" class="w-5 h-5 text-blue-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-800">
+                                            {{ transaction.description|default:transaction.get_transaction_type_display
+                                            }}
+                                        </p>
+                                        {% if transaction.reference_number %}
+                                        <p class="text-sm text-gray-500">Ref: {{ transaction.reference_number }}</p>
+                                        {% endif %}
+                                        <p class="text-xs text-gray-400">{{ transaction.created_at|time:"g:i A" }}</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-semibold text-gray-600">${{ transaction.amount|floatformat:2
+                                        }}</span>
+                                    {% if transaction.balance_after is not None %}
+                                    <p class="text-xs text-gray-400">Balance: ${{
+                                        transaction.balance_after|floatformat:2 }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <!-- No transactions message -->
+                <div class="text-center py-12">
+                    <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="file-text" class="w-8 h-8 text-gray-400"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-800 mb-2">No Transactions Yet</h3>
+                    <p class="text-gray-500 mb-4">Your transaction history will appear here once you start using
+                        your account.</p>
+                    <div class="space-y-2">
+                        <p class="text-sm text-gray-600">Get started by:</p>
+                        <div class="flex flex-col space-y-1 text-xs text-gray-500">
+                            <span>• Making a deposit</span>
+                            <span>• Transferring money</span>
+                            <span>• Making payments</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Transfer Methods Full Page Popup -->
+        <div id="transferPopup" class="fixed inset-0 bg-white z-50 hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-xl font-semibold">Transfer Money</h1>
+                    <button id="closeTransferPopup"
+                        class="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                        <i data-feather="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Transfer Methods Content -->
+            <div class="px-4 py-6 max-h-screen overflow-y-auto pb-20">
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Choose Transfer Method</h3>
+                    <p class="text-sm text-gray-600">Select how you want to send money</p>
+                </div>
+
+                <!-- Payment Methods -->
+                <div class="space-y-4">
+                    <!-- Beta Bank -->
+                    <button id="betaBankTransfer"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border-2 border-blue-500 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-white font-bold text-lg">B</span>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-semibold text-gray-800">Beta Bank Transfer</p>
+                                <p class="text-sm text-gray-500">Send to other Beta Bank accounts</p>
+                                <p class="text-xs text-blue-600 font-medium">Instant • Free</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+
+                    <!-- Other payment methods... -->
+                    <button
+                        class="payment-method-btn w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-black rounded-full flex items-center justify-center mr-4">
+                                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+                                </svg>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-semibold text-gray-800">Apple Pay</p>
+                                <p class="text-sm text-gray-500">Send with Apple Pay</p>
+                                <p class="text-xs text-gray-500">Coming Soon</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coming Soon Modal -->
+        <div id="comingSoonModal"
+            class="fixed inset-0 bg-black bg-opacity-50 z-60 hidden flex items-center justify-center">
+            <div class="bg-white rounded-lg p-6 mx-4 max-w-sm w-full">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="clock" class="w-8 h-8 text-blue-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Coming Soon!</h3>
+                    <p class="text-gray-600 mb-6">This payment method will be available soon in your profile.</p>
+                    <button id="closeComingSoonModal"
+                        class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                        Got it
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay"
+            class="fixed inset-0 bg-black bg-opacity-50 z-70 hidden flex items-center justify-center">
+            <div class="bg-white rounded-lg p-8 mx-4 max-w-sm w-full">
+                <div class="text-center">
+                    <div class="w-16 h-16 mx-auto mb-4">
+                        <svg class="animate-spin w-full h-full text-blue-600" xmlns="http://www.w3.org/2000/svg"
+                            fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Checking Eligibility</h3>
+                    <p class="text-gray-600">Please wait while we review your account...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loan Eligibility Warning Modal -->
+        <div id="loanWarningModal"
+            class="fixed inset-0 bg-black bg-opacity-50 z-70 hidden flex items-center justify-center">
+            <div class="bg-white rounded-lg p-6 mx-4 max-w-sm w-full">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="alert-triangle" class="w-8 h-8 text-yellow-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Not Eligible Yet</h3>
+                    <p class="text-gray-600 mb-6">You need to use your account more to be eligible for loans.
+                        Keep making transactions and deposits to qualify.</p>
+                    <div class="space-y-3">
+                        <button id="closeLoanWarning"
+                            class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                            I Understand
+                        </button>
+                        <button
+                            class="w-full bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors">
+                            Learn More
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize Feather icons
+            feather.replace();
+
+            // Universal loading screen functionality
+            setTimeout(() => {
+                document.getElementById('universalLoader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('universalLoader').style.display = 'none';
+                    // Add fade-in animation to dashboard
+                    document.querySelector('.dashboard-container').classList.add('animate-fade-in');
+                }, 500);
+            }, 1500); // Show universal loader for 1.5 seconds
+
+            // Balance toggle functionality
+            let balanceVisible = true;
+            const toggleButton = document.getElementById('toggleBalance');
+            const balanceAmount = document.getElementById('balanceAmount');
+            const originalBalance = '${{ wallet.balance|floatformat:2 }}';
+
+            toggleButton.addEventListener('click', function () {
+                balanceVisible = !balanceVisible;
+
+                // Get fresh reference to the icon element
+                const eyeIcon = document.getElementById('eyeIcon');
+
+                if (balanceVisible) {
+                    balanceAmount.textContent = originalBalance;
+                    eyeIcon.setAttribute('data-feather', 'eye');
+                } else {
+                    balanceAmount.textContent = '•••';
+                    eyeIcon.setAttribute('data-feather', 'eye-off');
+                }
+
+                // Re-initialize feather icons for the changed icon
+                feather.replace();
+            });
+
+            // Support bubbles functionality
+            const supportButton = document.getElementById('supportButton');
+            const supportBubbles = document.getElementById('supportBubbles');
+            let bubblesVisible = false;
+
+            supportButton.addEventListener('click', function (e) {
+                e.stopPropagation();
+                bubblesVisible = !bubblesVisible;
+
+                if (bubblesVisible) {
+                    supportBubbles.classList.remove('hidden');
+                } else {
+                    supportBubbles.classList.add('hidden');
+                }
+            });
+
+            // Close bubbles when clicking outside
+            document.addEventListener('click', function (e) {
+                if (!supportButton.contains(e.target) && !supportBubbles.contains(e.target)) {
+                    supportBubbles.classList.add('hidden');
+                    bubblesVisible = false;
+                }
+            });
+
+            // Prevent bubbles from closing when clicking inside them
+            supportBubbles.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+
+            // Notification popup functionality
+            const notificationButton = document.getElementById('notificationButton');
+            const notificationPopup = document.getElementById('notificationPopup');
+            const closeNotificationPopup = document.getElementById('closeNotificationPopup');
+
+            notificationButton.addEventListener('click', function () {
+                notificationPopup.classList.remove('hidden');
+                // Prevent body scroll when popup is open
+                document.body.style.overflow = 'hidden';
+            });
+
+            closeNotificationPopup.addEventListener('click', function () {
+                notificationPopup.classList.add('hidden');
+                // Restore body scroll
+                document.body.style.overflow = 'auto';
+            });
+
+            // Close notification popup when pressing escape key
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !notificationPopup.classList.contains('hidden')) {
+                    notificationPopup.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // Transaction history popup functionality
+            const historyButton = document.getElementById('historyButton');
+            const historyPopup = document.getElementById('historyPopup');
+            const closeHistoryPopup = document.getElementById('closeHistoryPopup');
+
+            historyButton.addEventListener('click', function () {
+                historyPopup.classList.remove('hidden');
+                // Prevent body scroll when popup is open
+                document.body.style.overflow = 'hidden';
+            });
+
+            closeHistoryPopup.addEventListener('click', function () {
+                historyPopup.classList.add('hidden');
+                // Restore body scroll
+                document.body.style.overflow = 'auto';
+            });
+
+            // Close history popup when pressing escape key
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !historyPopup.classList.contains('hidden')) {
+                    historyPopup.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // Transfer popup functionality
+            const transferButton = document.getElementById('transferButton');
+            const transferPopup = document.getElementById('transferPopup');
+            const closeTransferPopup = document.getElementById('closeTransferPopup');
+            const betaBankTransfer = document.getElementById('betaBankTransfer');
+            const paymentMethodBtns = document.querySelectorAll('.payment-method-btn');
+            const comingSoonModal = document.getElementById('comingSoonModal');
+            const closeComingSoonModal = document.getElementById('closeComingSoonModal');
+
+            // Debug: Check if elements are found
+            console.log('Transfer button found:', transferButton);
+            console.log('Transfer popup found:', transferPopup);
+            console.log('Close transfer popup found:', closeTransferPopup);
+
+            if (transferButton && transferPopup) {
+                transferButton.addEventListener('click', function () {
+                    console.log('Transfer button clicked!');
+                    console.log('Transfer popup element:', transferPopup);
+                    console.log('Popup classes before:', transferPopup.className);
+                    transferPopup.classList.remove('hidden');
+                    // Force display as backup
+                    transferPopup.style.display = 'block';
+                    transferPopup.style.zIndex = '9999';
+                    console.log('Popup classes after:', transferPopup.className);
+                    console.log('Popup display style:', window.getComputedStyle(transferPopup).display);
+                    document.body.style.overflow = 'hidden';
+                });
+            } else {
+                console.error('Transfer button or popup not found!');
+            }
+
+            if (closeTransferPopup && transferPopup) {
+                closeTransferPopup.addEventListener('click', function () {
+                    transferPopup.classList.add('hidden');
+                    transferPopup.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                });
+            }
+
+            // Beta Bank transfer
+            if (betaBankTransfer) {
+                betaBankTransfer.addEventListener('click', function () {
+                    console.log('Beta Bank transfer button clicked!');
+                    window.location.href = '{% url "banking:transfer" %}';
+                });
+            } else {
+                console.error('Beta Bank transfer button not found!');
+            }
+
+            // Withdraw button functionality
+            const withdrawButton = document.getElementById('withdrawButton');
+            withdrawButton.addEventListener('click', function () {
+                window.location.href = 'withdraw.html';
+            });
+
+            // Deposit button functionality
+            const depositButton = document.getElementById('depositButton');
+            depositButton.addEventListener('click', function () {
+                window.location.href = 'deposit.html';
+            });
+
+            // Loan button functionality
+            const loanButton = document.getElementById('loanButton');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const loanWarningModal = document.getElementById('loanWarningModal');
+            const closeLoanWarning = document.getElementById('closeLoanWarning');
+
+            // Debug: Check if elements are found
+            console.log('Loan button found:', loanButton);
+            console.log('Loading overlay found:', loadingOverlay);
+            console.log('Loan warning modal found:', loanWarningModal);
+
+            // Add click handler to loan button
+            if (loanButton) {
+                console.log('Adding click event to loan button');
+                loanButton.addEventListener('click', function (e) {
+                    console.log('Loan button clicked!');
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    if (loadingOverlay && loanWarningModal) {
+                        console.log('Showing loading overlay...');
+                        // Show loading overlay
+                        loadingOverlay.classList.remove('hidden');
+                        loadingOverlay.style.display = 'flex';
+                        document.body.style.overflow = 'hidden';
+
+                        // Simulate checking eligibility for 2-3 seconds
+                        setTimeout(() => {
+                            console.log('Showing loan warning modal...');
+                            // Hide loading overlay
+                            loadingOverlay.classList.add('hidden');
+                            loadingOverlay.style.display = 'none';
+
+                            // Show warning modal
+                            loanWarningModal.classList.remove('hidden');
+                            loanWarningModal.style.display = 'flex';
+                        }, 2500);
+                    } else {
+                        console.error('Loading overlay or modal not found!');
+                    }
+                });
+            } else {
+                console.error('Loan button not found!');
+            }
+
+            // Close loan warning modal
+            if (closeLoanWarning) {
+                closeLoanWarning.addEventListener('click', function () {
+                    console.log('Closing loan warning modal');
+                    loanWarningModal.classList.add('hidden');
+                    loanWarningModal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                });
+            } else {
+                console.error('Close loan warning button not found!');
+            }
+
+            // Learn More button functionality
+            const learnMoreBtn = document.querySelector('#loanWarningModal .bg-gray-100');
+            if (learnMoreBtn) {
+                learnMoreBtn.addEventListener('click', function () {
+                    // You can add specific learn more functionality here
+                    // For now, just show a simple alert or redirect
+                    alert('For loan eligibility, you need:\n• Regular account activity\n• Minimum 5 transactions\n• Account age of at least 30 days\n• Good standing with no overdrafts');
+                });
+            }
+
+            // Close modal when clicking outside
+            if (loanWarningModal) {
+                loanWarningModal.addEventListener('click', function (e) {
+                    if (e.target === loanWarningModal) {
+                        loanWarningModal.classList.add('hidden');
+                        loanWarningModal.style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            }
+
+            // Close warning modal with escape key
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && loanWarningModal && !loanWarningModal.classList.contains('hidden')) {
+                    loanWarningModal.classList.add('hidden');
+                    loanWarningModal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // Coming soon modal for other payment methods
+            paymentMethodBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    comingSoonModal.classList.remove('hidden');
+                });
+            });
+
+            closeComingSoonModal.addEventListener('click', function () {
+                comingSoonModal.classList.add('hidden');
+            });
+
+            // Close coming soon modal when clicking outside
+            comingSoonModal.addEventListener('click', function (e) {
+                if (e.target === comingSoonModal) {
+                    comingSoonModal.classList.add('hidden');
+                }
+            });
+
+            // Close transfer popup when pressing escape key
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !transferPopup.classList.contains('hidden')) {
+                    transferPopup.classList.add('hidden');
+                    transferPopup.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+                if (e.key === 'Escape' && !comingSoonModal.classList.contains('hidden')) {
+                    comingSoonModal.classList.add('hidden');
+                }
+            });
+
+            // Notification functions
+            function updateNotificationBadge(count) {
+                const badge = document.getElementById('notificationBadge');
+                const markAllBtn = document.getElementById('markAllReadBtn');
+
+                if (count > 0) {
+                    if (badge) {
+                        badge.textContent = count;
+                    } else {
+                        // Create badge if it doesn't exist
+                        const notificationButton = document.getElementById('notificationButton').parentElement;
+                        const newBadge = document.createElement('span');
+                        newBadge.id = 'notificationBadge';
+                        newBadge.className = 'absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold animate-pulse';
+                        newBadge.textContent = count;
+                        notificationButton.appendChild(newBadge);
+                    }
+                    if (markAllBtn) markAllBtn.style.display = 'block';
+                } else {
+                    if (badge) badge.remove();
+                    if (markAllBtn) markAllBtn.style.display = 'none';
+                }
+            }
+
+            function markNotificationAsRead(notificationId) {
+                // Try multiple ways to get CSRF token
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value ||
+                    document.querySelector('meta[name=csrf-token]')?.getAttribute('content') ||
+                    getCookie('csrftoken');
+
+                console.log('Marking notification as read:', notificationId);
+                console.log('CSRF Token:', csrfToken);
+
+                fetch(`{% url 'banking:mark_notification_read' '00000000-0000-0000-0000-000000000000' %}`.replace('00000000-0000-0000-0000-000000000000', notificationId), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'Content-Type': 'application/json',
+                    },
+                })
+                    .then(response => {
+                        console.log('Response status:', response.status);
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Response data:', data);
+                        if (data.success) {
+                            // Update UI for this notification
+                            const notificationItem = document.querySelector(`.notification-item[data-notification-id="${notificationId}"]`);
+                            if (notificationItem) {
+                                notificationItem.classList.remove('unread');
+                                const ringElement = notificationItem.querySelector('.ring-2');
+                                if (ringElement) {
+                                    ringElement.classList.remove('ring-2', 'ring-blue-200');
+                                }
+
+                                const markReadBtn = notificationItem.querySelector('.mark-read-btn');
+                                const unreadDot = notificationItem.querySelector('.animate-pulse');
+
+                                if (markReadBtn) {
+                                    const parentElement = markReadBtn.parentElement;
+                                    markReadBtn.remove();
+                                    const readSpan = document.createElement('span');
+                                    readSpan.className = 'text-xs text-gray-400';
+                                    readSpan.textContent = 'Read';
+                                    parentElement.appendChild(readSpan);
+                                }
+                                if (unreadDot) unreadDot.remove();
+                            }
+
+                            // Update badge count
+                            updateUnreadCount();
+                        } else {
+                            console.error('Failed to mark notification as read:', data.error);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                    });
+            }
+
+            function markAllNotificationsAsRead() {
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value ||
+                    document.querySelector('meta[name=csrf-token]')?.getAttribute('content') ||
+                    getCookie('csrftoken');
+
+                console.log('Marking all notifications as read');
+                console.log('CSRF Token:', csrfToken);
+
+                fetch(`{% url 'banking:mark_all_notifications_read' %}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'Content-Type': 'application/json',
+                    },
+                })
+                    .then(response => {
+                        console.log('Response status:', response.status);
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Response data:', data);
+                        if (data.success) {
+                            // Update all notification items
+                            document.querySelectorAll('.notification-item.unread').forEach(item => {
+                                item.classList.remove('unread');
+                                const ringElement = item.querySelector('.ring-2');
+                                if (ringElement) {
+                                    ringElement.classList.remove('ring-2', 'ring-blue-200');
+                                }
+
+                                const markReadBtn = item.querySelector('.mark-read-btn');
+                                const unreadDot = item.querySelector('.animate-pulse');
+
+                                if (markReadBtn) {
+                                    const parentElement = markReadBtn.parentElement;
+                                    markReadBtn.remove();
+                                    const readSpan = document.createElement('span');
+                                    readSpan.className = 'text-xs text-gray-400';
+                                    readSpan.textContent = 'Read';
+                                    parentElement.appendChild(readSpan);
+                                }
+                                if (unreadDot) unreadDot.remove();
+                            });
+
+                            // Update badge
+                            updateNotificationBadge(0);
+                        } else {
+                            console.error('Failed to mark all notifications as read:', data.error);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                    });
+            }
+
+            function updateUnreadCount() {
+                fetch(`{% url 'banking:get_unread_count' %}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        updateNotificationBadge(data.unread_count);
+                    })
+                    .catch(error => console.error('Error:', error));
+            }
+
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            // Event listeners for notification functionality
+            document.addEventListener('click', function (e) {
+                if (e.target.classList.contains('mark-read-btn')) {
+                    e.preventDefault();
+                    const notificationId = e.target.getAttribute('data-notification-id');
+                    markNotificationAsRead(notificationId);
+                }
+            });
+
+            document.getElementById('markAllReadBtn')?.addEventListener('click', function () {
+                markAllNotificationsAsRead();
+            });
+
+            // Update notification count periodically (optional)
+            setInterval(updateUnreadCount, 30000); // Check every 30 seconds
+        }); // End of DOMContentLoaded
+    </script>
+</body>
+
+</html>

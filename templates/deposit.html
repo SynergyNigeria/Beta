@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beta Bank Deposit</title>
+    <!-- Google Fonts - Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'montserrat': ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 2s linear infinite',
+                        'pulse-scale': 'pulseScale 1.5s ease-in-out infinite',
+                        'loading-dots': 'loadingDots 1.4s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in',
+                    },
+                    keyframes: {
+                        pulseScale: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.1)', opacity: '0.8' }
+                        },
+                        loadingDots: {
+                            '0%, 20%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.2)', opacity: '0.7' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="font-montserrat bg-gray-50">
+    <!-- Universal Loading Screen -->
+    <div id="universalLoader" class="fixed inset-0 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 flex items-center justify-center z-[60]">
+        <div class="text-center text-white">
+            <!-- Loading Spinner -->
+            <div class="relative w-20 h-20 mx-auto mb-6">
+                <!-- Outer Ring -->
+                <div class="absolute inset-0 border-4 border-white/20 rounded-full"></div>
+                <!-- Spinning Ring -->
+                <div class="absolute inset-0 border-4 border-transparent border-t-white rounded-full animate-spin-slow"></div>
+                <!-- Inner Pulsing Circle -->
+                <div class="absolute inset-2 bg-white/10 rounded-full animate-pulse-scale flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">B</span>
+                </div>
+            </div>
+            
+            <!-- Loading Text -->
+            <h2 class="text-xl font-semibold mb-4">Beta Bank</h2>
+            <p class="text-blue-200 mb-6">Loading deposit options...</p>
+            
+            <!-- Loading Dots -->
+            <div class="flex justify-center space-x-2">
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.2s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.4s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.6s;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="min-h-screen max-w-md mx-auto bg-white relative main-content">
+        <!-- Deposit Method Selection -->
+        <div id="depositMethods" class="min-h-screen">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <button id="backButton" class="p-2 mr-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold">Deposit Funds</h1>
+                    </div>
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-blue-600 font-bold text-sm">B</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Deposit Methods Content -->
+            <div class="px-4 py-6">
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Choose Deposit Method</h3>
+                    <p class="text-sm text-gray-600">Select how you want to add funds to your account</p>
+                </div>
+                
+                <!-- Deposit Methods -->
+                <div class="space-y-4">
+                    <!-- USDT Deposit -->
+                    <button id="usdtMethod" class="w-full bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                <svg class="w-10 h-10 text-green-600" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.568 7.568l-1.136 1.136c2.08 2.08 2.08 5.472 0 7.552-2.08 2.08-5.472 2.08-7.552 0-2.08-2.08-2.08-5.472 0-7.552L9.432 7.568C6.848 10.152 6.848 14.424 9.432 17.008s6.856 2.584 9.44 0c2.584-2.584 2.584-6.856 0-9.44z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-semibold text-gray-800 text-lg">USDT Deposit</p>
+                                <p class="text-sm text-gray-500">Deposit using USDT cryptocurrency</p>
+                                <p class="text-xs text-green-600 font-medium">Instant • Low Fees</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-6 h-6 text-gray-400"></i>
+                        </div>
+                    </button>
+                    
+                    <!-- Gift Card Deposit -->
+                    <button id="giftCardMethod" class="w-full bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mr-4">
+                                <i data-feather="gift" class="w-10 h-10 text-purple-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-semibold text-gray-800 text-lg">Gift Cards</p>
+                                <p class="text-sm text-gray-500">Deposit using various gift cards</p>
+                                <p class="text-xs text-purple-600 font-medium">Multiple Options • Secure</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-6 h-6 text-gray-400"></i>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- USDT Deposit Form -->
+        <div id="usdtForm" class="min-h-screen hidden">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-green-600 to-green-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <button id="backToMethods1" class="p-2 mr-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold">USDT Deposit</h1>
+                    </div>
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-green-600 font-bold text-sm">B</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- USDT Form Content -->
+            <div class="px-4 py-6">
+                <!-- Wallet Address Section -->
+                <div class="bg-green-50 rounded-lg p-4 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3">Platform USDT Wallet Address</h3>
+                    <div class="bg-white rounded-lg p-4 border">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-600">USDT (TRC20)</span>
+                            <button id="copyAddress" class="text-blue-600 text-xs font-medium hover:underline">
+                                <i data-feather="copy" class="w-4 h-4 inline mr-1"></i>
+                                Copy
+                            </button>
+                        </div>
+                        <p class="text-xs font-mono bg-gray-100 p-2 rounded break-all" id="walletAddress">
+                            TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE
+                        </p>
+                    </div>
+                    <p class="text-xs text-green-700 mt-2">
+                        <i data-feather="info" class="w-4 h-4 inline mr-1"></i>
+                        Only send USDT (TRC20) to this address. Other tokens may be lost permanently.
+                    </p>
+                </div>
+
+                <form id="usdtDepositForm" class="space-y-6">
+                    <!-- Amount -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Deposit Amount (USDT)</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-3.5 text-gray-500 font-medium">$</span>
+                            <input 
+                                type="number" 
+                                id="usdtAmount" 
+                                placeholder="0.00"
+                                step="0.01"
+                                min="10"
+                                class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-colors"
+                                required
+                            >
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Minimum deposit: $10 USDT</p>
+                    </div>
+
+                    <!-- Continue Button -->
+                    <button 
+                        type="submit" 
+                        id="continueUsdtBtn"
+                        class="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors font-medium disabled:bg-gray-300 disabled:cursor-not-allowed"
+                        disabled
+                    >
+                        I Have Made This Deposit
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- USDT Screenshot Upload -->
+        <div id="usdtUpload" class="min-h-screen hidden">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-green-600 to-green-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <button id="backToUsdtForm" class="p-2 mr-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold">Upload Proof</h1>
+                    </div>
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-green-600 font-bold text-sm">B</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Upload Content -->
+            <div class="px-4 py-6">
+                <!-- Deposit Summary -->
+                <div class="bg-green-50 rounded-lg p-4 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3">Deposit Summary</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Method:</span>
+                            <span class="font-medium">USDT (TRC20)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Amount:</span>
+                            <span class="font-bold text-lg" id="usdtSummaryAmount"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Section -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload Transaction Screenshot</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-green-500 transition-colors">
+                        <input type="file" id="transactionProof" accept="image/*" class="hidden">
+                        <div id="uploadArea">
+                            <i data-feather="upload" class="w-12 h-12 text-gray-400 mx-auto mb-3"></i>
+                            <p class="text-sm text-gray-600 mb-2">Click to upload or drag and drop</p>
+                            <p class="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+                        </div>
+                        <div id="uploadPreview" class="hidden">
+                            <img id="previewImage" class="w-full max-w-xs mx-auto rounded-lg mb-3">
+                            <p class="text-sm text-green-600 font-medium">Screenshot uploaded successfully</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button 
+                    id="submitUsdtBtn"
+                    class="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors font-medium disabled:bg-gray-300 disabled:cursor-not-allowed"
+                    disabled
+                >
+                    Submit Deposit Request
+                </button>
+            </div>
+        </div>
+
+        <!-- Gift Card Selection -->
+        <div id="giftCardSelection" class="min-h-screen hidden">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-purple-600 to-purple-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <button id="backToMethods2" class="p-2 mr-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold">Select Gift Card</h1>
+                    </div>
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-purple-600 font-bold text-sm">B</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Gift Card Options -->
+            <div class="px-4 py-6">
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Choose Gift Card Type</h3>
+                    <p class="text-sm text-gray-600">Select the gift card you want to use for deposit</p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Amazon -->
+                    <button class="gift-card-option bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow" data-card="amazon">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                                <svg class="w-10 h-10 text-orange-600" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M.045 18.02c.072-.116.187-.124.348-.022 3.636 2.11 7.988 3.166 12.437 3.166 2.985 0 6.295-.62 9.748-1.856.221-.08.354-.046.402.109.049.154-.026.273-.226.356-3.676 1.372-7.2 2.062-10.58 2.062-3.262 0-6.892-.77-10.897-2.312-.241-.093-.3-.211-.232-.503zM23.954 20.177c-.083-.126-.273-.199-.557-.22-.284-.021-1.026.1-2.109.356-.195.046-.315.039-.362-.022-.047-.061-.014-.14.1-.238.848-.73 2.298-1.269 4.353-1.618.186-.032.29.035.313.201.023.166-.062.266-.254.3-.637.113-1.207.344-1.484.841zM14.341 14.419c-.194-.181-.473-.267-.837-.267-.511 0-.979.2-1.404.6-.424.4-.637.873-.637 1.42 0 .546.197 1.001.59 1.363.394.362.867.543 1.42.543.974 0 1.688-.543 2.142-1.629l-.594-.297c-.293.747-.695 1.12-1.205 1.12-.364 0-.668-.121-.913-.364s-.368-.547-.368-.914c0-.366.123-.682.368-.948.246-.266.55-.399.913-.399.51 0 .912.373 1.205 1.12l.594-.297c-.227-.543-.538-.958-.932-1.245-.395-.287-.848-.431-1.361-.431z"/>
+                                </svg>
+                            </div>
+                            <p class="font-medium text-gray-800">Amazon</p>
+                        </div>
+                    </button>
+
+                    <!-- iTunes -->
+                    <button class="gift-card-option bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow" data-card="itunes">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                                <svg class="w-10 h-10 text-gray-600" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>
+                                </svg>
+                            </div>
+                            <p class="font-medium text-gray-800">iTunes</p>
+                        </div>
+                    </button>
+
+                    <!-- Google Play -->
+                    <button class="gift-card-option bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow" data-card="googleplay">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                                <svg class="w-10 h-10 text-green-600" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.5 12l2.198-2.491zM5.864 2.658L16.802 8.99l-2.302 2.302-8.636-8.634z"/>
+                                </svg>
+                            </div>
+                            <p class="font-medium text-gray-800">Google Play</p>
+                        </div>
+                    </button>
+
+                    <!-- Steam -->
+                    <button class="gift-card-option bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow" data-card="steam">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                                <svg class="w-10 h-10 text-blue-600" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.62 20.16 6.363 24 11.979 24c6.624 0 11.999-5.375 11.999-12S18.603.001 11.979.001zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm8.55-11.25c0-1.665-1.35-3.016-3.016-3.016-1.665 0-3.015 1.35-3.015 3.016 0 1.665 1.35 3.015 3.015 3.015 1.666 0 3.016-1.35 3.016-3.015zm-5.274 0c0-1.252 1.013-2.266 2.265-2.266 1.252 0 2.266 1.014 2.266 2.266s-1.014 2.266-2.266 2.266c-1.252 0-2.265-1.014-2.265-2.266z"/>
+                                </svg>
+                            </div>
+                            <p class="font-medium text-gray-800">Steam</p>
+                        </div>
+                    </button>
+
+                    <!-- Xbox -->
+                    <button class="gift-card-option bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow" data-card="xbox">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                                <svg class="w-10 h-10 text-green-600" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M4.102 21.033C6.211 22.881 8.977 24 12 24s5.789-1.119 7.898-2.967C21.677 18.543 22.5 15.45 22.5 12c0-5.799-4.701-10.5-10.5-10.5S1.5 6.201 1.5 12c0 3.45.823 6.543 2.602 9.033zM12 2.25c5.385 0 9.75 4.365 9.75 9.75 0 2.989-.826 5.79-2.26 8.186C17.211 21.881 14.722 22.5 12 22.5s-5.211-.619-7.49-2.314C2.826 17.79 2 14.989 2 12c0-5.385 4.365-9.75 9.75-9.75 0 0 .25 0 .25 0z"/>
+                                    <path d="M7.5 8.893c.915-1.033 2.056-1.893 3.25-2.5C10.044 6.975 9.306 7.893 8.75 8.893 8.194 9.893 7.806 10.975 7.5 12.081c0 0 0-1.188 0-3.188z"/>
+                                    <path d="M16.5 8.893c-.915-1.033-2.056-1.893-3.25-2.5.706.582 1.444 1.5 2 2.5.556 1 .944 2.082 1.25 3.188 0 0 0-1.188 0-3.188z"/>
+                                </svg>
+                            </div>
+                            <p class="font-medium text-gray-800">Xbox</p>
+                        </div>
+                    </button>
+
+                    <!-- PlayStation -->
+                    <button class="gift-card-option bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow" data-card="playstation">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                                <svg class="w-10 h-10 text-blue-600" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8.985 2.596v15.695l.847.113V1.027c0-.113-.847-.996-.847.113V2.596z"/>
+                                    <path d="M10.432 2.596c.706-.113 2.275-.226 3.205.339.592.395.678 1.016.678 1.469v11.173c-.085.339-.254.565-.677.678-.508.113-1.186.113-1.525 0-.254-.085-.508-.226-.678-.452V2.596h-.003z"/>
+                                    <path d="M13.637 18.404c.508.226 1.187.339 1.864.226.593-.085 1.017-.282 1.356-.565.678-.565.847-1.242.847-1.921V4.857c0-.452-.085-.904-.282-1.299-.339-.678-.904-1.13-1.694-1.356-.565-.113-1.13-.113-1.864 0-.339.085-.678.226-.904.452-.226.226-.339.508-.339.791v15.242c.002-.226.002-.282.016-.283z"/>
+                                </svg>
+                            </div>
+                            <p class="font-medium text-gray-800">PlayStation</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gift Card Form -->
+        <div id="giftCardForm" class="min-h-screen hidden">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-purple-600 to-purple-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <button id="backToGiftCards" class="p-2 mr-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold" id="giftCardTitle">Gift Card Deposit</h1>
+                    </div>
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-purple-600 font-bold text-sm">B</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Gift Card Form Content -->
+            <div class="px-4 py-6">
+                <!-- Selected Card Display -->
+                <div class="bg-purple-50 rounded-lg p-4 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3">Selected Gift Card</h3>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-3" id="selectedCardIcon">
+                            <i data-feather="gift" class="w-6 h-6 text-purple-600"></i>
+                        </div>
+                        <span class="font-medium text-gray-800" id="selectedCardName">Gift Card</span>
+                    </div>
+                </div>
+
+                <form id="giftCardDepositForm" class="space-y-6">
+                    <!-- Amount -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Card Value ($)</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-3.5 text-gray-500 font-medium">$</span>
+                            <input 
+                                type="number" 
+                                id="cardAmount" 
+                                placeholder="0.00"
+                                step="0.01"
+                                min="10"
+                                class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-colors"
+                                required
+                            >
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Enter the value on your gift card</p>
+                    </div>
+
+                    <!-- Card Code Input Method -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Card Information</label>
+                        <div class="space-y-3">
+                            <!-- Input Method Toggle -->
+                            <div class="flex bg-gray-100 rounded-lg p-1">
+                                <button type="button" id="enterCodeBtn" class="flex-1 py-2 px-3 rounded-md text-sm font-medium transition-colors bg-white text-gray-900 shadow-sm">
+                                    Enter Code
+                                </button>
+                                <button type="button" id="uploadImageBtn" class="flex-1 py-2 px-3 rounded-md text-sm font-medium transition-colors text-gray-600 hover:text-gray-900">
+                                    Upload Image
+                                </button>
+                            </div>
+
+                            <!-- Enter Code -->
+                            <div id="codeInput">
+                                <input 
+                                    type="text" 
+                                    id="giftCardCode" 
+                                    placeholder="Enter gift card code"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-colors"
+                                    required
+                                >
+                                <p class="text-xs text-gray-500 mt-1">Enter the code from your gift card</p>
+                            </div>
+
+                            <!-- Upload Image -->
+                            <div id="imageUpload" class="hidden">
+                                <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-purple-500 transition-colors">
+                                    <input type="file" id="cardImage" accept="image/*" class="hidden">
+                                    <div id="cardUploadArea">
+                                        <i data-feather="upload" class="w-12 h-12 text-gray-400 mx-auto mb-3"></i>
+                                        <p class="text-sm text-gray-600 mb-2">Upload gift card image</p>
+                                        <p class="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+                                    </div>
+                                    <div id="cardImagePreview" class="hidden">
+                                        <img id="cardPreviewImage" class="w-full max-w-xs mx-auto rounded-lg mb-3">
+                                        <p class="text-sm text-purple-600 font-medium">Gift card image uploaded</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button 
+                        type="submit" 
+                        id="submitGiftCardBtn"
+                        class="w-full bg-purple-600 text-white py-3 px-4 rounded-lg hover:bg-purple-700 transition-colors font-medium disabled:bg-gray-300 disabled:cursor-not-allowed"
+                        disabled
+                    >
+                        Submit Gift Card Deposit
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Success Page -->
+        <div id="successPage" class="min-h-screen hidden">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-green-600 to-green-700 px-4 py-6 text-white">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="check" class="w-8 h-8 text-green-600"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold">Deposit Submitted!</h1>
+                    <p class="text-green-100 text-sm mt-1">Your deposit request is being processed</p>
+                </div>
+            </header>
+
+            <!-- Success Content -->
+            <div class="px-4 py-6">
+                <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+                    <div class="text-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-1">Deposit Request</h3>
+                        <p class="text-sm text-gray-500" id="successDate"></p>
+                        <p class="text-xs text-gray-400" id="successId"></p>
+                    </div>
+
+                    <div class="space-y-4" id="successDetails">
+                        <!-- Success details will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="space-y-3">
+                    <button id="newDeposit" class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                        <i data-feather="plus" class="w-5 h-5 inline mr-2"></i>
+                        New Deposit
+                    </button>
+                    <button id="backToDashboard" class="w-full bg-white border border-gray-300 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+                        <i data-feather="home" class="w-5 h-5 inline mr-2"></i>
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/javascript/main.js"></script>
+    <script>
+        // Initialize Feather icons
+        feather.replace();
+        
+        // Universal loading screen functionality
+        setTimeout(() => {
+            document.getElementById('universalLoader').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('universalLoader').style.display = 'none';
+                // Add fade-in animation to main content
+                document.querySelector('.main-content').classList.add('animate-fade-in');
+            }, 500);
+        }, 1500); // Show universal loader for 1.5 seconds
+
+        // Deposit data
+        let depositData = {};
+        let selectedCard = '';
+
+        // DOM elements
+        const depositMethods = document.getElementById('depositMethods');
+        const usdtForm = document.getElementById('usdtForm');
+        const usdtUpload = document.getElementById('usdtUpload');
+        const giftCardSelection = document.getElementById('giftCardSelection');
+        const giftCardForm = document.getElementById('giftCardForm');
+        const successPage = document.getElementById('successPage');
+
+        // Page navigation
+        function showPage(pageId) {
+            [depositMethods, usdtForm, usdtUpload, giftCardSelection, giftCardForm, successPage].forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        // Deposit method selection
+        document.getElementById('usdtMethod').addEventListener('click', () => {
+            showPage('usdtForm');
+        });
+
+        document.getElementById('giftCardMethod').addEventListener('click', () => {
+            showPage('giftCardSelection');
+        });
+
+        // USDT functionality
+        const usdtAmountInput = document.getElementById('usdtAmount');
+        const continueUsdtBtn = document.getElementById('continueUsdtBtn');
+
+        usdtAmountInput.addEventListener('input', function() {
+            const amount = parseFloat(this.value) || 0;
+            continueUsdtBtn.disabled = amount < 10;
+        });
+
+        document.getElementById('copyAddress').addEventListener('click', function() {
+            navigator.clipboard.writeText(document.getElementById('walletAddress').textContent);
+            this.innerHTML = '<i data-feather="check" class="w-4 h-4 inline mr-1"></i>Copied';
+            feather.replace();
+            setTimeout(() => {
+                this.innerHTML = '<i data-feather="copy" class="w-4 h-4 inline mr-1"></i>Copy';
+                feather.replace();
+            }, 2000);
+        });
+
+        document.getElementById('usdtDepositForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            depositData = {
+                method: 'USDT',
+                amount: parseFloat(usdtAmountInput.value)
+            };
+            document.getElementById('usdtSummaryAmount').textContent = `$${depositData.amount.toFixed(2)} USDT`;
+            showPage('usdtUpload');
+        });
+
+        // USDT file upload
+        const transactionProof = document.getElementById('transactionProof');
+        const uploadArea = document.getElementById('uploadArea');
+        const uploadPreview = document.getElementById('uploadPreview');
+        const submitUsdtBtn = document.getElementById('submitUsdtBtn');
+
+        uploadArea.addEventListener('click', () => transactionProof.click());
+
+        transactionProof.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                    uploadArea.classList.add('hidden');
+                    uploadPreview.classList.remove('hidden');
+                    submitUsdtBtn.disabled = false;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        submitUsdtBtn.addEventListener('click', function() {
+            showSuccessPage();
+        });
+
+        // Gift card functionality
+        document.querySelectorAll('.gift-card-option').forEach(option => {
+            option.addEventListener('click', function() {
+                selectedCard = this.dataset.card;
+                document.getElementById('selectedCardName').textContent = this.querySelector('p').textContent;
+                document.getElementById('giftCardTitle').textContent = `${this.querySelector('p').textContent} Deposit`;
+                showPage('giftCardForm');
+            });
+        });
+
+        // Gift card form
+        const cardAmountInput = document.getElementById('cardAmount');
+        const giftCardCodeInput = document.getElementById('giftCardCode');
+        const submitGiftCardBtn = document.getElementById('submitGiftCardBtn');
+        const enterCodeBtn = document.getElementById('enterCodeBtn');
+        const uploadImageBtn = document.getElementById('uploadImageBtn');
+        const codeInput = document.getElementById('codeInput');
+        const imageUpload = document.getElementById('imageUpload');
+
+        // Toggle input method
+        enterCodeBtn.addEventListener('click', function() {
+            this.classList.add('bg-white', 'text-gray-900', 'shadow-sm');
+            this.classList.remove('text-gray-600');
+            uploadImageBtn.classList.remove('bg-white', 'text-gray-900', 'shadow-sm');
+            uploadImageBtn.classList.add('text-gray-600');
+            codeInput.classList.remove('hidden');
+            imageUpload.classList.add('hidden');
+            giftCardCodeInput.required = true;
+            document.getElementById('cardImage').required = false;
+            validateGiftCardForm();
+        });
+
+        uploadImageBtn.addEventListener('click', function() {
+            this.classList.add('bg-white', 'text-gray-900', 'shadow-sm');
+            this.classList.remove('text-gray-600');
+            enterCodeBtn.classList.remove('bg-white', 'text-gray-900', 'shadow-sm');
+            enterCodeBtn.classList.add('text-gray-600');
+            imageUpload.classList.remove('hidden');
+            codeInput.classList.add('hidden');
+            giftCardCodeInput.required = false;
+            document.getElementById('cardImage').required = true;
+            validateGiftCardForm();
+        });
+
+        // Gift card image upload
+        const cardImage = document.getElementById('cardImage');
+        const cardUploadArea = document.getElementById('cardUploadArea');
+        const cardImagePreview = document.getElementById('cardImagePreview');
+
+        cardUploadArea.addEventListener('click', () => cardImage.click());
+
+        cardImage.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('cardPreviewImage').src = e.target.result;
+                    cardUploadArea.classList.add('hidden');
+                    cardImagePreview.classList.remove('hidden');
+                    validateGiftCardForm();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function validateGiftCardForm() {
+            const amount = parseFloat(cardAmountInput.value) || 0;
+            const hasCode = giftCardCodeInput.value.trim();
+            const hasImage = cardImage.files.length > 0;
+            const isCodeMode = !codeInput.classList.contains('hidden');
+            
+            submitGiftCardBtn.disabled = !(amount >= 10 && ((isCodeMode && hasCode) || (!isCodeMode && hasImage)));
+        }
+
+        [cardAmountInput, giftCardCodeInput].forEach(input => {
+            input.addEventListener('input', validateGiftCardForm);
+        });
+
+        document.getElementById('giftCardDepositForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            depositData = {
+                method: 'Gift Card',
+                card: selectedCard,
+                amount: parseFloat(cardAmountInput.value),
+                code: giftCardCodeInput.value || 'Image uploaded'
+            };
+            showSuccessPage();
+        });
+
+        // Success page
+        function showSuccessPage() {
+            const now = new Date();
+            const successId = 'DEP' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            
+            document.getElementById('successDate').textContent = now.toLocaleDateString() + ' at ' + now.toLocaleTimeString();
+            document.getElementById('successId').textContent = 'Request ID: ' + successId;
+
+            const detailsContainer = document.getElementById('successDetails');
+            let detailsHTML = `
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-gray-600">Method</span>
+                    <span class="font-medium">${depositData.method}</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-gray-600">Amount</span>
+                    <span class="font-bold text-lg text-green-600">$${depositData.amount.toFixed(2)}</span>
+                </div>
+            `;
+
+            if (depositData.card) {
+                detailsHTML += `
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span class="text-gray-600">Card Type</span>
+                        <span class="font-medium">${depositData.card}</span>
+                    </div>
+                `;
+            }
+
+            detailsHTML += `
+                <div class="flex justify-between items-center py-2">
+                    <span class="text-gray-600">Status</span>
+                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium">Processing</span>
+                </div>
+            `;
+
+            detailsContainer.innerHTML = detailsHTML;
+            showPage('successPage');
+        }
+
+        // Back buttons
+        document.getElementById('backButton').addEventListener('click', () => window.history.back());
+        document.getElementById('backToMethods1').addEventListener('click', () => showPage('depositMethods'));
+        document.getElementById('backToMethods2').addEventListener('click', () => showPage('depositMethods'));
+        document.getElementById('backToUsdtForm').addEventListener('click', () => showPage('usdtForm'));
+        document.getElementById('backToGiftCards').addEventListener('click', () => showPage('giftCardSelection'));
+
+        // Success page buttons
+        document.getElementById('newDeposit').addEventListener('click', () => {
+            // Reset form data
+            depositData = {};
+            selectedCard = '';
+            document.getElementById('usdtDepositForm').reset();
+            document.getElementById('giftCardDepositForm').reset();
+            continueUsdtBtn.disabled = true;
+            submitUsdtBtn.disabled = true;
+            submitGiftCardBtn.disabled = true;
+            showPage('depositMethods');
+        });
+
+        document.getElementById('backToDashboard').addEventListener('click', () => {
+            window.location.href = 'dashboard.html';
+        });
+    </script>
+</body>
+</html>

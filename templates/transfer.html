@@ -1,0 +1,1109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beta Bank Transfer</title>
+    <!-- Google Fonts - Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'montserrat': ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 2s linear infinite',
+                        'pulse-scale': 'pulseScale 1.5s ease-in-out infinite',
+                        'loading-dots': 'loadingDots 1.4s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in',
+                        'fade-out': 'fadeOut 0.3s ease-out',
+                    },
+                    keyframes: {
+                        pulseScale: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.1)', opacity: '0.8' }
+                        },
+                        loadingDots: {
+                            '0%, 20%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.2)', opacity: '0.7' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        fadeOut: {
+                            '0%': { opacity: '1', transform: 'translateY(0)' },
+                            '100%': { opacity: '0', transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="font-montserrat bg-gray-50">
+    <!-- Universal Loading Screen -->
+    <div id="universalLoader"
+        class="fixed inset-0 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 flex items-center justify-center z-[60]">
+        <div class="text-center text-white">
+            <!-- Loading Spinner -->
+            <div class="relative w-20 h-20 mx-auto mb-6">
+                <!-- Outer Ring -->
+                <div class="absolute inset-0 border-4 border-white/20 rounded-full"></div>
+                <!-- Spinning Ring -->
+                <div class="absolute inset-0 border-4 border-transparent border-t-white rounded-full animate-spin-slow">
+                </div>
+                <!-- Inner Pulsing Circle -->
+                <div
+                    class="absolute inset-2 bg-white/10 rounded-full animate-pulse-scale flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">B</span>
+                </div>
+            </div>
+
+            <!-- Loading Text -->
+            <h2 class="text-xl font-semibold mb-4">Beta Bank</h2>
+            <p class="text-blue-200 mb-6">Loading transfer page...</p>
+
+            <!-- Loading Dots -->
+            <div class="flex justify-center space-x-2">
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.2s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.4s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.6s;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="min-h-screen max-w-md mx-auto bg-white relative main-content">
+        <!-- Transfer Form -->
+        <div id="transferForm" class="min-h-screen">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <button id="backButton"
+                            class="p-2 mr-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold">Beta Bank Transfer</h1>
+                    </div>
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-blue-600 font-bold text-sm">B</span>
+                    </div>
+                </div>
+                <!-- Balance Display -->
+                <div class="mt-4 text-center">
+                    <p class="text-blue-100 text-sm">Available Balance</p>
+                    <h2 class="text-2xl font-bold" id="availableBalance">${{ wallet.balance|floatformat:2 }}</h2>
+                </div>
+            </header>
+
+            <!-- Django Messages -->
+            {% if messages %}
+            <div class="px-4 pt-4">
+                {% for message in messages %}
+                <div
+                    class="mb-4 p-4 rounded-lg transition-all duration-300 ease-out {% if message.tags == 'error' %}bg-red-100 border border-red-200 text-red-800{% elif message.tags == 'success' %}bg-green-100 border border-green-200 text-green-800{% else %}bg-blue-100 border border-blue-200 text-blue-800{% endif %}">
+                    <div class="flex items-center">
+                        {% if message.tags == 'error' %}
+                        <i data-feather="alert-circle" class="w-5 h-5 mr-2"></i>
+                        {% elif message.tags == 'success' %}
+                        <i data-feather="check-circle" class="w-5 h-5 mr-2"></i>
+                        {% else %}
+                        <i data-feather="info" class="w-5 h-5 mr-2"></i>
+                        {% endif %}
+                        {{ message }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Form Content -->
+            <div class="px-4 py-6">
+                <form id="betaTransferForm" method="post" action="{% url 'banking:transfer' %}" class="space-y-6">
+                    {% csrf_token %}
+                    <!-- Recipient Information -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Send To</label>
+                        <div class="relative">
+                            <input type="text" id="recipient" name="recipient"
+                                placeholder="Name, Email, Account Number or Phone"
+                                class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                                required>
+                            <div id="recipientStatus" class="absolute right-3 top-3.5 w-5 h-5">
+                                <i data-feather="user" class="w-5 h-5 text-gray-400"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Enter recipient's name, email, account number, or phone
+                            number</p>
+                        <!-- Recipient Suggestions Dropdown -->
+                        <div id="recipientSuggestions" class="mt-2 hidden">
+                            <div class="bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
+                                <div id="suggestionsList" class="py-1">
+                                    <!-- Suggestions will be populated here -->
+                                </div>
+                                <div id="noSuggestions" class="p-3 text-center text-gray-500 text-sm hidden">
+                                    No matching accounts found
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Selected Recipient Display -->
+                        <div id="selectedRecipient" class="mt-2 hidden">
+                            <div class="p-3 bg-green-50 border border-green-200 rounded-lg">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <i data-feather="check-circle" class="w-5 h-5 text-green-600 mr-2"></i>
+                                        <div>
+                                            <p class="text-sm font-medium text-green-800" id="selectedRecipientName">
+                                            </p>
+                                            <p class="text-xs text-green-600" id="selectedRecipientInfo"></p>
+                                        </div>
+                                    </div>
+                                    <button type="button" id="clearSelection"
+                                        class="text-red-600 hover:text-red-800 text-sm">
+                                        <i data-feather="x" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Amount -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-3.5 text-gray-500 font-medium">$</span>
+                            <input type="number" id="amount" name="amount" placeholder="0.00" step="0.01" min="0.01"
+                                max="{{ wallet.balance }}"
+                                class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                                required>
+                        </div>
+                        <div class="flex justify-between items-center mt-1">
+                            <div id="amountValidation" class="flex-1">
+                                <p id="amountError" class="text-xs text-red-500 hidden">Amount exceeds available balance
+                                </p>
+                                <p id="amountWarning" class="text-xs text-yellow-600 hidden">Warning: This is a large
+                                    amount</p>
+                                <p id="amountSuccess" class="text-xs text-green-600 hidden">Valid amount</p>
+                            </div>
+                            <p class="text-xs text-gray-500">Max: ${{ wallet.balance|floatformat:2 }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Description (Optional) -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description (Optional)</label>
+                        <input type="text" id="description" name="description" placeholder="What's this for?"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors">
+                    </div>
+
+                    <!-- Quick Amount Buttons -->
+                    <div>
+                        <p class="text-sm font-medium text-gray-700 mb-2">Quick Amounts</p>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button type="button"
+                                class="quick-amount px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-blue-100 hover:text-blue-700 transition-colors text-sm font-medium"
+                                data-amount="50">$50</button>
+                            <button type="button"
+                                class="quick-amount px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-blue-100 hover:text-blue-700 transition-colors text-sm font-medium"
+                                data-amount="100">$100</button>
+                            <button type="button"
+                                class="quick-amount px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-blue-100 hover:text-blue-700 transition-colors text-sm font-medium"
+                                data-amount="500">$500</button>
+                            <button type="button"
+                                class="quick-amount px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-blue-100 hover:text-blue-700 transition-colors text-sm font-medium"
+                                data-amount="1000">$1K</button>
+                        </div>
+                    </div>
+
+                    <!-- Continue Button -->
+                    <button type="submit" id="continueBtn"
+                        class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:bg-gray-300 disabled:cursor-not-allowed"
+                        disabled>
+                        Continue Transfer
+                    </button>
+
+                    <!-- Hidden PIN field for form submission -->
+                    <input type="hidden" id="hiddenPin" name="pin" value="">
+                </form>
+            </div>
+        </div>
+
+        <!-- PIN Verification -->
+        <div id="pinVerification" class="min-h-screen hidden">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <button id="backToPinForm"
+                            class="p-2 mr-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold">Verify Transfer</h1>
+                    </div>
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-blue-600 font-bold text-sm">B</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- PIN Content -->
+            <div class="px-4 py-6">
+                <!-- Transfer Summary -->
+                <div class="bg-blue-50 rounded-lg p-4 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3">Transfer Summary</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">To:</span>
+                            <span class="font-medium" id="summaryRecipient"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Amount:</span>
+                            <span class="font-bold text-lg" id="summaryAmount"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Description:</span>
+                            <span id="summaryDescription">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PIN Input -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Enter Customer ID PIN</label>
+                    <div class="relative mb-4">
+                        <input type="password" id="customerPin" placeholder="••••••" maxlength="6" readonly
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer"
+                            required>
+                        <div id="pinStatusIcon" class="absolute right-3 top-3.5 w-5 h-5 transition-all duration-300">
+                            <i data-feather="shield" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </div>
+
+                    <!-- PIN Status Indicator -->
+                    <div id="pinStatusIndicator" class="mb-4 text-center">
+                        <div id="pinLengthStatus" class="flex justify-center space-x-1 mb-2">
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                        </div>
+                        <p id="pinStatusText" class="text-sm text-gray-500">Enter your 6-digit Customer ID PIN</p>
+                    </div>
+
+                    <!-- On-Screen Keypad -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="grid grid-cols-3 gap-3 mb-3">
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="1">1</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="2">2</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="3">3</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 mb-3">
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="4">4</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="5">5</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="6">6</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 mb-3">
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="7">7</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="8">8</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="9">9</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button type="button"
+                                class="bg-gray-200 border border-gray-300 rounded-lg h-12 text-lg font-semibold text-gray-400 cursor-not-allowed"
+                                disabled></button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="0">0</button>
+                            <button type="button" id="deleteBtn"
+                                class="bg-red-100 border border-red-200 rounded-lg h-12 text-red-600 hover:bg-red-200 active:bg-red-300 transition-colors flex items-center justify-center">
+                                <i data-feather="delete" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="pinError" class="text-xs text-red-500 mt-2 hidden">Invalid PIN. Please try again.</p>
+                </div>
+
+                <!-- Support Message -->
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                    <div class="flex items-start">
+                        <i data-feather="info" class="w-5 h-5 text-yellow-600 mr-2 mt-0.5"></i>
+                        <div>
+                            <p class="text-sm text-yellow-800">
+                                <strong>Don't have your Customer ID PIN?</strong><br>
+                                Contact our support team to get your PIN or reset it.
+                            </p>
+                            <div class="mt-2 space-x-3">
+                                <button class="text-blue-600 text-sm font-medium hover:underline">
+                                    <i data-feather="phone" class="w-4 h-4 inline mr-1"></i>
+                                    Call Support
+                                </button>
+                                <button class="text-blue-600 text-sm font-medium hover:underline">
+                                    <i data-feather="message-circle" class="w-4 h-4 inline mr-1"></i>
+                                    Live Chat
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Verify Button -->
+                <button id="verifyBtn"
+                    class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:bg-gray-300 disabled:cursor-not-allowed"
+                    disabled>
+                    Verify & Complete Transfer
+                </button>
+            </div>
+        </div>
+
+        <!-- Success Page -->
+        <div id="successPage" class="min-h-screen hidden">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-green-600 to-green-700 px-4 py-6 text-white">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="check" class="w-8 h-8 text-green-600"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold">Transfer Successful!</h1>
+                    <p class="text-green-100 text-sm mt-1">Your money has been sent</p>
+                </div>
+            </header>
+
+            <!-- Receipt -->
+            <div class="px-4 py-6">
+                <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+                    <div class="text-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-1">Transfer Receipt</h3>
+                        <p class="text-sm text-gray-500" id="receiptDate"></p>
+                        <p class="text-xs text-gray-400" id="receiptId"></p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">From</span>
+                            <span class="font-medium">Your Beta Bank Account</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">To</span>
+                            <span class="font-medium" id="receiptRecipient"></span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">Amount</span>
+                            <span class="font-bold text-lg text-green-600" id="receiptAmount"></span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">Fee</span>
+                            <span class="font-medium text-green-600">FREE</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">Description</span>
+                            <span class="font-medium" id="receiptDescription">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-gray-600">Status</span>
+                            <span
+                                class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Completed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="space-y-3">
+                    <button id="downloadPdfBtn"
+                        class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                        <i data-feather="download" class="w-5 h-5 inline mr-2"></i>
+                        Download PDF Receipt
+                    </button>
+                    <button id="shareReceipt"
+                        class="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-200 transition-colors font-medium">
+                        <i data-feather="share-2" class="w-5 h-5 inline mr-2"></i>
+                        Share Receipt
+                    </button>
+                    <button id="newTransfer"
+                        class="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-200 transition-colors font-medium">
+                        <i data-feather="plus" class="w-5 h-5 inline mr-2"></i>
+                        New Transfer
+                    </button>
+                    <button id="backToDashboard"
+                        class="w-full bg-white border border-gray-300 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+                        <i data-feather="home" class="w-5 h-5 inline mr-2"></i>
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/javascript/main.js"></script>
+    <script>
+        // Initialize Feather icons
+        feather.replace();
+
+        // Universal loading screen functionality
+        setTimeout(() => {
+            document.getElementById('universalLoader').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('universalLoader').style.display = 'none';
+                // Add fade-in animation to main content
+                document.querySelector('.main-content').classList.add('animate-fade-in');
+            }, 500);
+        }, 1500); // Show universal loader for 1.5 seconds
+
+        // Function to show message with auto-hide
+        function showMessage(element, message, duration = 5000) {
+            element.textContent = message;
+            element.classList.remove('hidden');
+
+            // Auto-hide after specified duration
+            setTimeout(() => {
+                element.classList.add('hidden');
+            }, duration);
+        }
+
+        // Function to auto-hide Django messages
+        function autoHideDjangoMessages() {
+            const messages = document.querySelectorAll('.px-4.pt-4 > div');
+            messages.forEach(message => {
+                setTimeout(() => {
+                    message.style.opacity = '0';
+                    message.style.transform = 'translateY(-10px)';
+                    setTimeout(() => {
+                        message.remove();
+                    }, 300);
+                }, 5000);
+            });
+        }
+
+        // Auto-hide Django messages on page load
+        autoHideDjangoMessages();
+
+        // Transfer data
+        let transferData = {};
+        const availableBalance = parseFloat('{{ wallet.balance|default:0 }}');
+        const transferForm = document.getElementById('transferForm');
+        const pinVerification = document.getElementById('pinVerification');
+        const successPage = document.getElementById('successPage');
+        const betaTransferForm = document.getElementById('betaTransferForm');
+        const amountInput = document.getElementById('amount');
+        const amountError = document.getElementById('amountError');
+        const continueBtn = document.getElementById('continueBtn');
+        const customerPin = document.getElementById('customerPin');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const pinError = document.getElementById('pinError');
+        const recipientInput = document.getElementById('recipient');
+        const recipientStatus = document.getElementById('recipientStatus');
+        const recipientSuggestions = document.getElementById('recipientSuggestions');
+        const suggestionsList = document.getElementById('suggestionsList');
+        const noSuggestions = document.getElementById('noSuggestions');
+        const selectedRecipient = document.getElementById('selectedRecipient');
+        const selectedRecipientName = document.getElementById('selectedRecipientName');
+        const selectedRecipientInfo = document.getElementById('selectedRecipientInfo');
+        const clearSelection = document.getElementById('clearSelection');
+        const recipientInfo = document.getElementById('recipientInfo');
+        const amountWarning = document.getElementById('amountWarning');
+        const amountSuccess = document.getElementById('amountSuccess');
+
+        // Recipient verification variables
+        let verificationTimeout;
+        let currentRecipient = null;
+        let isRecipientSelected = false;
+
+        // Enhanced real-time amount validation
+        amountInput.addEventListener('input', function () {
+            const amount = parseFloat(this.value) || 0;
+
+            // Hide all messages first
+            amountError.classList.add('hidden');
+            amountWarning.classList.add('hidden');
+            amountSuccess.classList.add('hidden');
+
+            if (amount > availableBalance) {
+                amountError.classList.remove('hidden');
+                this.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+                this.classList.remove('border-gray-300', 'focus:ring-blue-500', 'focus:border-blue-500');
+                updateContinueButton();
+            } else if (amount > (availableBalance * 0.8)) {
+                // Warn for large amounts (over 80% of balance)
+                amountWarning.textContent = `Large transfer: $${amount.toFixed(2)} is ${((amount / availableBalance) * 100).toFixed(1)}% of your balance`;
+                amountWarning.classList.remove('hidden');
+                this.classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+                this.classList.add('border-yellow-400', 'focus:ring-yellow-400', 'focus:border-yellow-400');
+                updateContinueButton();
+            } else if (amount > 0) {
+                amountSuccess.textContent = `Transfer amount: $${amount.toFixed(2)}`;
+                amountSuccess.classList.remove('hidden');
+                this.classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500', 'border-yellow-400', 'focus:ring-yellow-400', 'focus:border-yellow-400');
+                this.classList.add('border-green-400', 'focus:ring-green-400', 'focus:border-green-400');
+                updateContinueButton();
+            } else {
+                this.classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500', 'border-yellow-400', 'focus:ring-yellow-400', 'focus:border-yellow-400', 'border-green-400', 'focus:ring-green-400', 'focus:border-green-400');
+                this.classList.add('border-gray-300', 'focus:ring-blue-500', 'focus:border-blue-500');
+                updateContinueButton();
+            }
+        });
+
+        // Recipient suggestion system
+        recipientInput.addEventListener('input', function () {
+            const query = this.value.trim();
+
+            // Clear previous timeout
+            if (verificationTimeout) {
+                clearTimeout(verificationTimeout);
+            }
+
+            // Reset state if input is cleared
+            if (query.length === 0) {
+                hideSuggestions();
+                clearRecipientSelection();
+                updateContinueButton();
+                return;
+            }
+
+            // If a recipient is already selected and input matches exactly, keep selection
+            if (isRecipientSelected && currentRecipient) {
+                const exactMatch = query === currentRecipient.account_number ||
+                    query.toLowerCase() === currentRecipient.name.toLowerCase() ||
+                    query.toLowerCase() === currentRecipient.username.toLowerCase() ||
+                    query.toLowerCase() === currentRecipient.email.toLowerCase() ||
+                    query === currentRecipient.phone;
+
+                if (!exactMatch) {
+                    clearRecipientSelection();
+                }
+            }
+
+            // Show loading state
+            if (query.length >= 2) {
+                recipientStatus.innerHTML = '<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>';
+
+                // Debounce the API call
+                verificationTimeout = setTimeout(() => {
+                    fetchRecipientSuggestions(query);
+                }, 300);
+            } else {
+                hideSuggestions();
+                recipientStatus.innerHTML = '<i data-feather="user" class="w-5 h-5 text-gray-400"></i>';
+                feather.replace();
+            }
+        });
+
+        // Clear selection button
+        clearSelection.addEventListener('click', function () {
+            clearRecipientSelection();
+            recipientInput.focus();
+        });
+
+        // Function to fetch recipient suggestions
+        function fetchRecipientSuggestions(query) {
+            fetch(`{% url 'banking:verify_recipient' %}?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    displaySuggestions(data.suggestions || []);
+                    recipientStatus.innerHTML = '<i data-feather="search" class="w-5 h-5 text-blue-500"></i>';
+                    feather.replace();
+                })
+                .catch(error => {
+                    console.error('Error fetching suggestions:', error);
+                    hideSuggestions();
+                    recipientStatus.innerHTML = '<i data-feather="alert-circle" class="w-5 h-5 text-red-600"></i>';
+                    feather.replace();
+                });
+        }
+
+        // Function to display suggestions
+        function displaySuggestions(suggestions) {
+            suggestionsList.innerHTML = '';
+
+            if (suggestions.length === 0) {
+                noSuggestions.classList.remove('hidden');
+                recipientSuggestions.classList.remove('hidden');
+                return;
+            }
+
+            noSuggestions.classList.add('hidden');
+
+            suggestions.forEach(suggestion => {
+                const suggestionItem = document.createElement('div');
+                suggestionItem.className = 'suggestion-item px-4 py-3 hover:bg-blue-50 cursor-pointer border-b border-gray-100 last:border-b-0 transition-colors';
+
+                // Create match type indicator
+                let matchBadge = '';
+                if (suggestion.match_type === 'exact') {
+                    matchBadge = '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 ml-2">Exact Match</span>';
+                }
+
+                suggestionItem.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center">
+                                <p class="text-sm font-medium text-gray-900">${suggestion.display_name}</p>
+                                ${matchBadge}
+                            </div>
+                            <p class="text-xs text-gray-600">${suggestion.display_subtitle}</p>
+                            <p class="text-xs text-gray-500">
+                                ${suggestion.match_field === 'email' ? suggestion.masked_email :
+                        suggestion.match_field === 'phone' ? suggestion.masked_phone :
+                            suggestion.match_field === 'name' ? 'Name match' :
+                                suggestion.match_field === 'username' ? 'Username match' :
+                                    'Account match'}
+                            </p>
+                        </div>
+                        <div class="ml-3">
+                            <i data-feather="arrow-right" class="w-4 h-4 text-gray-400"></i>
+                        </div>
+                    </div>
+                `;
+
+                suggestionItem.addEventListener('click', function () {
+                    selectRecipient(suggestion);
+                });
+
+                suggestionsList.appendChild(suggestionItem);
+            });
+
+            recipientSuggestions.classList.remove('hidden');
+            feather.replace();
+        }
+
+        // Function to select a recipient
+        function selectRecipient(recipient) {
+            currentRecipient = recipient;
+            isRecipientSelected = true;
+
+            // Update input with account number (the safest identifier)
+            recipientInput.value = recipient.account_number;
+            recipientInput.classList.remove('border-gray-300', 'border-red-500');
+            recipientInput.classList.add('border-green-500');
+
+            // Show selected recipient
+            selectedRecipientName.textContent = recipient.display_name;
+            selectedRecipientInfo.textContent = `Account: ${recipient.account_number}`;
+            selectedRecipient.classList.remove('hidden');
+
+            // Update status icon
+            recipientStatus.innerHTML = '<i data-feather="check-circle" class="w-5 h-5 text-green-600"></i>';
+
+            // Hide suggestions
+            hideSuggestions();
+
+            // Update continue button
+            updateContinueButton();
+
+            feather.replace();
+        }
+
+        // Function to clear recipient selection
+        function clearRecipientSelection() {
+            currentRecipient = null;
+            isRecipientSelected = false;
+            recipientInput.value = '';
+            recipientInput.classList.remove('border-green-500', 'border-red-500');
+            recipientInput.classList.add('border-gray-300');
+            selectedRecipient.classList.add('hidden');
+            recipientStatus.innerHTML = '<i data-feather="user" class="w-5 h-5 text-gray-400"></i>';
+            hideSuggestions();
+            updateContinueButton();
+            feather.replace();
+        }
+
+        // Function to hide suggestions
+        function hideSuggestions() {
+            recipientSuggestions.classList.add('hidden');
+        }
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function (event) {
+            if (!recipientInput.contains(event.target) && !recipientSuggestions.contains(event.target)) {
+                hideSuggestions();
+            }
+        });
+
+        // Function to update continue button state
+        function updateContinueButton() {
+            const amount = parseFloat(amountInput.value) || 0;
+            const hasValidAmount = amount > 0 && amount <= availableBalance;
+            const hasValidRecipient = isRecipientSelected && currentRecipient;
+
+            continueBtn.disabled = !(hasValidAmount && hasValidRecipient);
+        }
+
+        // Quick amount buttons
+        document.querySelectorAll('.quick-amount').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const amount = this.dataset.amount;
+                amountInput.value = amount;
+                amountInput.dispatchEvent(new Event('input'));
+            });
+        });
+
+        // Form validation
+        // Enhanced form validation
+        function validateForm() {
+            const amount = parseFloat(amountInput.value) || 0;
+
+            // Check if recipient is properly selected
+            const recipientValid = isRecipientSelected && currentRecipient;
+            const amountValid = amount > 0 && amount <= availableBalance;
+
+            return recipientValid && amountValid;
+        }
+
+        // Remove the old input listeners since we now use updateContinueButton()
+        // The validation is handled by the individual input event listeners above
+
+        // PIN validation
+        let pinValue = '';
+        const maxPinLength = 6;
+
+        // Keypad functionality
+        document.querySelectorAll('.keypad-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const digit = this.dataset.digit;
+                if (digit && pinValue.length < maxPinLength) {
+                    pinValue += digit;
+                    updatePinDisplay();
+
+                    // Add visual feedback
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 100);
+                }
+            });
+        });
+
+        // Delete button functionality
+        document.getElementById('deleteBtn').addEventListener('click', function () {
+            if (pinValue.length > 0) {
+                pinValue = pinValue.slice(0, -1);
+                updatePinDisplay();
+
+                // Add visual feedback
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 100);
+            }
+        });
+
+        // Update PIN display with real-time validation
+        function updatePinDisplay() {
+            const customerPinInput = document.getElementById('customerPin');
+            const pinStatusIcon = document.getElementById('pinStatusIcon');
+            const pinStatusText = document.getElementById('pinStatusText');
+            const pinDots = document.querySelectorAll('.pin-dot');
+
+            // Update input display
+            customerPinInput.value = '•'.repeat(pinValue.length);
+
+            // Update pin dots
+            pinDots.forEach((dot, index) => {
+                if (index < pinValue.length) {
+                    dot.classList.remove('border-gray-300');
+                    dot.classList.add('bg-blue-500', 'border-blue-500');
+                } else {
+                    dot.classList.remove('bg-blue-500', 'border-blue-500', 'bg-red-500', 'border-red-500', 'bg-green-500', 'border-green-500');
+                    dot.classList.add('border-gray-300');
+                }
+            });
+
+            // Update status based on PIN length and validation
+            if (pinValue.length === 0) {
+                customerPinInput.className = "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer";
+                pinStatusIcon.innerHTML = '<i data-feather="shield" class="w-5 h-5 text-gray-400"></i>';
+                pinStatusText.textContent = 'Enter your 6-digit Customer ID PIN';
+                pinStatusText.className = 'text-sm text-gray-500';
+            } else if (pinValue.length < 6) {
+                customerPinInput.className = "w-full px-4 py-3 border border-blue-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer";
+                pinStatusIcon.innerHTML = '<i data-feather="edit-3" class="w-5 h-5 text-blue-500"></i>';
+                pinStatusText.textContent = `${pinValue.length}/6 digits entered`;
+                pinStatusText.className = 'text-sm text-blue-600';
+            } else if (pinValue.length === 6) {
+                // Validate PIN in real-time
+                validatePinRealTime();
+            }
+
+            // Enable/disable verify button
+            verifyBtn.disabled = pinValue.length !== maxPinLength;
+            feather.replace();
+        }
+
+        // Real-time PIN validation
+        function validatePinRealTime() {
+            const customerPinInput = document.getElementById('customerPin');
+            const pinStatusIcon = document.getElementById('pinStatusIcon');
+            const pinStatusText = document.getElementById('pinStatusText');
+            const pinDots = document.querySelectorAll('.pin-dot');
+
+            // Show checking state first
+            customerPinInput.className = "w-full px-4 py-3 border border-yellow-400 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer";
+            pinStatusIcon.innerHTML = '<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-yellow-600"></div>';
+            pinStatusText.textContent = 'Validating PIN...';
+            pinStatusText.className = 'text-sm text-yellow-600';
+
+            // Make validation request
+            fetch('{% url "banking:transfer" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({
+                    action: 'verify_pin',
+                    pin: pinValue,
+                    amount: transferData.amount,
+                    recipient: transferData.recipient
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Valid PIN
+                        customerPinInput.className = "w-full px-4 py-3 border border-green-500 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer";
+                        pinStatusIcon.innerHTML = '<i data-feather="check-circle" class="w-5 h-5 text-green-600"></i>';
+                        pinStatusText.textContent = 'PIN verified successfully';
+                        pinStatusText.className = 'text-sm text-green-600';
+
+                        // Update dots to green
+                        pinDots.forEach(dot => {
+                            dot.classList.remove('bg-blue-500', 'border-blue-500');
+                            dot.classList.add('bg-green-500', 'border-green-500');
+                        });
+                    } else {
+                        // Invalid PIN
+                        customerPinInput.className = "w-full px-4 py-3 border border-red-500 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer";
+                        pinStatusIcon.innerHTML = '<i data-feather="x-circle" class="w-5 h-5 text-red-600"></i>';
+                        pinStatusText.textContent = data.error || 'Invalid PIN - Please check and try again';
+                        pinStatusText.className = 'text-sm text-red-600';
+
+                        // Update dots to red
+                        pinDots.forEach(dot => {
+                            dot.classList.remove('bg-blue-500', 'border-blue-500');
+                            dot.classList.add('bg-red-500', 'border-red-500');
+                        });
+
+                        // Auto-clear PIN after 2 seconds for retry
+                        setTimeout(() => {
+                            clearPin();
+                        }, 2000);
+                    }
+                    feather.replace();
+                })
+                .catch(error => {
+                    console.error('PIN validation error:', error);
+                    customerPinInput.className = "w-full px-4 py-3 border border-red-500 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer";
+                    pinStatusIcon.innerHTML = '<i data-feather="alert-circle" class="w-5 h-5 text-red-600"></i>';
+                    pinStatusText.textContent = 'Connection error - Please try again';
+                    pinStatusText.className = 'text-sm text-red-600';
+
+                    setTimeout(() => {
+                        clearPin();
+                    }, 2000);
+                    feather.replace();
+                });
+        }
+
+        // Clear PIN value and reset visual indicators
+        function clearPin() {
+            pinValue = '';
+            updatePinDisplay();
+        }
+
+        // Form submission
+        betaTransferForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            if (validateForm()) {
+                // Store transfer data using recipient's account number for accuracy
+                transferData = {
+                    recipient: currentRecipient.account_number, // Use account number for backend processing
+                    amount: parseFloat(amountInput.value),
+                    description: document.getElementById('description').value.trim() || 'Beta Bank Transfer',
+                    recipientData: currentRecipient
+                };
+
+                // Update summary with recipient info
+                const recipientDisplay = `${currentRecipient.name} (${currentRecipient.account_number})`;
+                document.getElementById('summaryRecipient').textContent = recipientDisplay;
+                document.getElementById('summaryAmount').textContent = `$${transferData.amount.toFixed(2)}`;
+                document.getElementById('summaryDescription').textContent = transferData.description;
+
+                // Show PIN verification
+                showPage('pinVerification');
+            }
+        });
+
+        // PIN verification
+        verifyBtn.addEventListener('click', function () {
+            if (pinValue.length === 6) {
+                // PIN already validated in real-time, proceed with transfer
+                verifyBtn.textContent = 'Processing Transfer...';
+                verifyBtn.disabled = true;
+
+                fetch('{% url "banking:transfer" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    },
+                    body: JSON.stringify({
+                        action: 'process_transfer',
+                        recipient: transferData.recipient,
+                        amount: transferData.amount,
+                        description: transferData.description
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success && data.show_receipt) {
+                            // Transfer successful, show receipt
+                            showSuccessPage(data.transaction_data);
+                        } else {
+                            throw new Error(data.error || 'Transfer failed');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Transfer error:', error);
+
+                        const pinStatusText = document.getElementById('pinStatusText');
+                        pinStatusText.textContent = error.message || 'Transfer failed - Please try again';
+                        pinStatusText.className = 'text-sm text-red-600';
+
+                        verifyBtn.textContent = 'Verify & Complete Transfer';
+                        verifyBtn.disabled = true;
+                        clearPin();
+                    });
+            }
+        });
+
+        // Show success page
+        function showSuccessPage(transactionData) {
+            // Store transaction data globally for PDF download
+            window.currentTransactionId = transactionData.transaction_id;
+
+            // Update receipt with real transaction data
+            document.getElementById('receiptDate').textContent = transactionData.date + ' at ' + transactionData.time;
+            document.getElementById('receiptId').textContent = 'Transaction ID: ' + transactionData.transaction_id;
+            document.getElementById('receiptRecipient').textContent = transactionData.to_account;
+            document.getElementById('receiptAmount').textContent = `$${transactionData.amount.toFixed(2)}`;
+            document.getElementById('receiptDescription').textContent = transactionData.description;
+
+            // Update balance display
+            document.getElementById('availableBalance').textContent = `$${transactionData.new_balance.toFixed(2)}`;
+
+            showPage('successPage');
+        }
+
+        // Page navigation
+        function showPage(pageId) {
+            [transferForm, pinVerification, successPage].forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        // Navigation buttons
+        document.getElementById('backButton').addEventListener('click', () => {
+            window.location.href = '{% url "banking:dashboard" %}';
+        });
+
+        document.getElementById('backToPinForm').addEventListener('click', () => {
+            showPage('transferForm');
+        });
+
+        document.getElementById('newTransfer').addEventListener('click', () => {
+            // Reset form
+            betaTransferForm.reset();
+            continueBtn.disabled = true;
+            clearPin();
+            pinError.classList.add('hidden');
+            amountError.classList.add('hidden');
+            showPage('transferForm');
+        });
+
+        document.getElementById('backToDashboard').addEventListener('click', () => {
+            window.location.href = '{% url "banking:dashboard" %}';
+        });
+
+        document.getElementById('shareReceipt').addEventListener('click', () => {
+            // Simulate share functionality
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Beta Bank Transfer Receipt',
+                    text: `Transfer of $${transferData.amount.toFixed(2)} to ${transferData.recipient} completed successfully.`,
+                });
+            } else {
+                // Fallback: copy receipt info to clipboard
+                const receiptText = `BETA BANK TRANSFER RECEIPT\n\nTransaction ID: ${window.currentTransactionId}\nAmount: $${transferData.amount.toFixed(2)}\nTo: ${transferData.recipient}\nDate: ${document.getElementById('receiptDate').textContent}\n\nThank you for using Beta Bank!`;
+
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(receiptText).then(() => {
+                        alert('Receipt details copied to clipboard!');
+                    });
+                } else {
+                    alert('Receipt sharing functionality would be implemented here.');
+                }
+            }
+        });
+
+        document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+            if (window.currentTransactionId) {
+                // Download PDF receipt
+                window.open(`/banking/receipt/${window.currentTransactionId}/pdf/`, '_blank');
+            } else {
+                alert('Transaction ID not found. Please try again.');
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beta Bank Withdrawal</title>
+    <!-- Google Fonts - Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'montserrat': ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 2s linear infinite',
+                        'pulse-scale': 'pulseScale 1.5s ease-in-out infinite',
+                        'loading-dots': 'loadingDots 1.4s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in',
+                        'fade-out': 'fadeOut 0.3s ease-out',
+                    },
+                    keyframes: {
+                        pulseScale: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.1)', opacity: '0.8' }
+                        },
+                        loadingDots: {
+                            '0%, 20%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.2)', opacity: '0.7' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        fadeOut: {
+                            '0%': { opacity: '1', transform: 'translateY(0)' },
+                            '100%': { opacity: '0', transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="font-montserrat bg-gray-50">
+    <!-- Universal Loading Screen -->
+    <div id="universalLoader"
+        class="fixed inset-0 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 flex items-center justify-center z-[60]">
+        <div class="text-center text-white">
+            <!-- Loading Spinner -->
+            <div class="relative w-20 h-20 mx-auto mb-6">
+                <!-- Outer Ring -->
+                <div class="absolute inset-0 border-4 border-white/20 rounded-full"></div>
+                <!-- Spinning Ring -->
+                <div class="absolute inset-0 border-4 border-transparent border-t-white rounded-full animate-spin-slow">
+                </div>
+                <!-- Inner Pulsing Circle -->
+                <div
+                    class="absolute inset-2 bg-white/10 rounded-full animate-pulse-scale flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">B</span>
+                </div>
+            </div>
+
+            <!-- Loading Text -->
+            <h2 class="text-xl font-semibold mb-4">Beta Bank</h2>
+            <p class="text-blue-200 mb-6">Loading withdrawal options...</p>
+
+            <!-- Loading Dots -->
+            <div class="flex justify-center space-x-2">
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.2s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.4s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.6s;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="min-h-screen max-w-md mx-auto bg-white relative main-content">
+        <!-- Withdrawal Form -->
+        <div id="withdrawalForm" class="min-h-screen">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-red-600 to-red-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <button id="backButton"
+                            class="p-2 mr-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold">Withdraw Funds</h1>
+                    </div>
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-red-600 font-bold text-sm">B</span>
+                    </div>
+                </div>
+                <!-- Balance Display -->
+                <div class="mt-4 text-center">
+                    <p class="text-red-100 text-sm">Available Balance</p>
+                    <h2 class="text-2xl font-bold" id="availableBalance">${{ wallet.balance|floatformat:2|default:"0.00"
+                        }}</h2>
+                </div>
+            </header>
+
+            <!-- Form Content -->
+            <div class="px-4 py-6">
+                <!-- Important Notice -->
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                    <div class="flex items-start">
+                        <i data-feather="alert-triangle" class="w-5 h-5 text-yellow-600 mr-2 mt-0.5"></i>
+                        <div>
+                            <p class="text-sm text-yellow-800">
+                                <strong>Important Notice:</strong><br>
+                                Withdrawals are only possible to accounts that have the same name used to open your Beta
+                                Bank account with us.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="betaWithdrawForm" class="space-y-6">
+                    <!-- Account Name -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Account Holder Name</label>
+                        <div class="relative">
+                            <input type="text" id="accountName" placeholder="Enter the account holder's full name"
+                                class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all duration-300"
+                                required>
+                            <div id="nameStatusIcon"
+                                class="absolute right-3 top-3.5 w-5 h-5 transition-all duration-300">
+                                <i data-feather="user" class="w-5 h-5 text-gray-400"></i>
+                            </div>
+                        </div>
+                        <p id="nameStatusText" class="text-xs text-gray-500 mt-1">Must match the name on your Beta Bank
+                            account</p>
+                    </div>
+
+                    <!-- Account Number -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Account Number</label>
+                        <div class="relative">
+                            <input type="text" id="accountNumber" placeholder="Enter account number"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-colors"
+                                required>
+                            <i data-feather="credit-card" class="absolute right-3 top-3.5 w-5 h-5 text-gray-400"></i>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Enter the destination account number</p>
+                    </div>
+
+                    <!-- Amount -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-3.5 text-gray-500 font-medium">$</span>
+                            <input type="number" id="amount" placeholder="0.00" step="0.01" min="0.01"
+                                max="{{ wallet.balance|default:0 }}"
+                                class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-colors"
+                                required>
+                        </div>
+                        <div class="flex justify-between items-center mt-1">
+                            <p id="amountError" class="text-xs text-red-500 hidden">Amount exceeds available balance</p>
+                            <p class="text-xs text-gray-500">Max: ${{ wallet.balance|floatformat:2|default:"0.00" }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Amount Buttons -->
+                    <div>
+                        <p class="text-sm font-medium text-gray-700 mb-2">Quick Amounts</p>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button type="button"
+                                class="quick-amount px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-red-100 hover:text-red-700 transition-colors text-sm font-medium"
+                                data-amount="50">$50</button>
+                            <button type="button"
+                                class="quick-amount px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-red-100 hover:text-red-700 transition-colors text-sm font-medium"
+                                data-amount="100">$100</button>
+                            <button type="button"
+                                class="quick-amount px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-red-100 hover:text-red-700 transition-colors text-sm font-medium"
+                                data-amount="500">$500</button>
+                            <button type="button"
+                                class="quick-amount px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-red-100 hover:text-red-700 transition-colors text-sm font-medium"
+                                data-amount="1000">$1K</button>
+                        </div>
+                    </div>
+
+                    <!-- Continue Button -->
+                    <button type="submit" id="continueBtn"
+                        class="w-full bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition-colors font-medium disabled:bg-gray-300 disabled:cursor-not-allowed"
+                        disabled>
+                        Continue Withdrawal
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PIN Verification -->
+        <div id="pinVerification" class="min-h-screen hidden">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-red-600 to-red-700 px-4 py-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <button id="backToPinForm"
+                            class="p-2 mr-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                            <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold">Verify Withdrawal</h1>
+                    </div>
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-red-600 font-bold text-sm">B</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- PIN Content -->
+            <div class="px-4 py-6">
+                <!-- Withdrawal Summary -->
+                <div class="bg-red-50 rounded-lg p-4 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3">Withdrawal Summary</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">To:</span>
+                            <span class="font-medium" id="summaryName"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Account:</span>
+                            <span class="font-medium" id="summaryAccount"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Amount:</span>
+                            <span class="font-bold text-lg" id="summaryAmount"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PIN Input -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Enter Customer ID PIN</label>
+                    <div class="relative mb-4">
+                        <input type="password" id="customerPin" placeholder="••••••" maxlength="6" readonly
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer"
+                            required>
+                        <div id="pinStatusIcon" class="absolute right-3 top-3.5 w-5 h-5 transition-all duration-300">
+                            <i data-feather="shield" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </div>
+
+                    <!-- PIN Status Indicator -->
+                    <div id="pinStatusIndicator" class="mb-4 text-center">
+                        <div id="pinLengthStatus" class="flex justify-center space-x-1 mb-2">
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                            <div
+                                class="pin-dot w-3 h-3 rounded-full border-2 border-gray-300 transition-all duration-300">
+                            </div>
+                        </div>
+                        <p id="pinStatusText" class="text-sm text-gray-500">Enter your 6-digit Customer ID PIN</p>
+                    </div>
+
+                    <!-- On-Screen Keypad -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="grid grid-cols-3 gap-3 mb-3">
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="1">1</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="2">2</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="3">3</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 mb-3">
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="4">4</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="5">5</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="6">6</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 mb-3">
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="7">7</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="8">8</button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="9">9</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button type="button"
+                                class="bg-gray-200 border border-gray-300 rounded-lg h-12 text-lg font-semibold text-gray-400 cursor-not-allowed"
+                                disabled></button>
+                            <button type="button"
+                                class="keypad-btn bg-white border border-gray-200 rounded-lg h-12 text-lg font-semibold text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                data-digit="0">0</button>
+                            <button type="button" id="deleteBtn"
+                                class="bg-red-100 border border-red-200 rounded-lg h-12 text-red-600 hover:bg-red-200 active:bg-red-300 transition-colors flex items-center justify-center">
+                                <i data-feather="delete" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="pinError" class="text-xs text-red-500 mt-2 hidden">Invalid PIN. Please try again.</p>
+                </div>
+
+                <!-- Support Message -->
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                    <div class="flex items-start">
+                        <i data-feather="info" class="w-5 h-5 text-yellow-600 mr-2 mt-0.5"></i>
+                        <div>
+                            <p class="text-sm text-yellow-800">
+                                <strong>Don't have your Customer ID PIN?</strong><br>
+                                Contact our support team to get your PIN or reset it.
+                            </p>
+                            <div class="mt-2 space-x-3">
+                                <button class="text-blue-600 text-sm font-medium hover:underline">
+                                    <i data-feather="phone" class="w-4 h-4 inline mr-1"></i>
+                                    Call Support
+                                </button>
+                                <button class="text-blue-600 text-sm font-medium hover:underline">
+                                    <i data-feather="message-circle" class="w-4 h-4 inline mr-1"></i>
+                                    Live Chat
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Verify Button -->
+                <button id="verifyBtn"
+                    class="w-full bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition-colors font-medium disabled:bg-gray-300 disabled:cursor-not-allowed"
+                    disabled>
+                    Verify & Complete Withdrawal
+                </button>
+            </div>
+        </div>
+
+        <!-- Success Page -->
+        <div id="successPage" class="min-h-screen hidden">
+            <!-- Header -->
+            <header class="bg-gradient-to-r from-green-600 to-green-700 px-4 py-6 text-white">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="check" class="w-8 h-8 text-green-600"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold">Withdrawal Successful!</h1>
+                    <p class="text-green-100 text-sm mt-1">Your funds have been withdrawn</p>
+                </div>
+            </header>
+
+            <!-- Receipt -->
+            <div class="px-4 py-6">
+                <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+                    <div class="text-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-1">Withdrawal Receipt</h3>
+                        <p class="text-sm text-gray-500" id="receiptDate"></p>
+                        <p class="text-xs text-gray-400" id="receiptId"></p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">From</span>
+                            <span class="font-medium">Your Beta Bank Account</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">To</span>
+                            <span class="font-medium" id="receiptName"></span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">Account</span>
+                            <span class="font-medium" id="receiptAccount"></span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">Amount</span>
+                            <span class="font-bold text-lg text-red-600" id="receiptAmount"></span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">Fee</span>
+                            <span class="font-medium text-green-600">FREE</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-gray-600">Status</span>
+                            <span
+                                class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Completed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="space-y-3">
+                    <button id="shareReceipt"
+                        class="w-full bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition-colors font-medium">
+                        <i data-feather="share-2" class="w-5 h-5 inline mr-2"></i>
+                        Share Receipt
+                    </button>
+                    <button id="newWithdrawal"
+                        class="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-200 transition-colors font-medium">
+                        <i data-feather="plus" class="w-5 h-5 inline mr-2"></i>
+                        New Withdrawal
+                    </button>
+                    <button id="backToDashboard"
+                        class="w-full bg-white border border-gray-300 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+                        <i data-feather="home" class="w-5 h-5 inline mr-2"></i>
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Feather icons
+        feather.replace();
+
+        // Universal loading screen functionality
+        setTimeout(() => {
+            document.getElementById('universalLoader').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('universalLoader').style.display = 'none';
+                // Add fade-in animation to main content
+                document.querySelector('.main-content').classList.add('animate-fade-in');
+            }, 500);
+        }, 1500); // Show universal loader for 1.5 seconds
+
+        // User's registered name from Django (for name validation)
+        const userFullName = '{{ user.full_name }}';
+
+        // Function to show message with auto-hide
+        function showMessage(element, message, duration = 5000) {
+            element.textContent = message;
+            element.classList.remove('hidden');
+
+            // Auto-hide after specified duration
+            setTimeout(() => {
+                element.classList.add('hidden');
+            }, duration);
+        }
+
+        // Withdrawal data
+        let withdrawalData = {};
+        const availableBalance = parseFloat('{{ wallet.balance|default:0 }}');
+
+        // Update balance display with proper formatting
+        document.addEventListener('DOMContentLoaded', function () {
+            const balanceElement = document.getElementById('availableBalance');
+            if (balanceElement && availableBalance) {
+                balanceElement.textContent = '$' + availableBalance.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+        });
+
+        // DOM elements
+        const withdrawalForm = document.getElementById('withdrawalForm');
+        const pinVerification = document.getElementById('pinVerification');
+        const successPage = document.getElementById('successPage');
+        const betaWithdrawForm = document.getElementById('betaWithdrawForm');
+        const amountInput = document.getElementById('amount');
+        const amountError = document.getElementById('amountError');
+        const continueBtn = document.getElementById('continueBtn');
+        const customerPin = document.getElementById('customerPin');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const pinError = document.getElementById('pinError');
+        const accountNameInput = document.getElementById('accountName');
+        const nameStatusIcon = document.getElementById('nameStatusIcon');
+        const nameStatusText = document.getElementById('nameStatusText');
+        const pinStatusIcon = document.getElementById('pinStatusIcon');
+        const pinStatusText = document.getElementById('pinStatusText');
+
+        // Name validation variables
+        let isNameValid = false;
+
+        // Real-time name validation
+        accountNameInput.addEventListener('input', function () {
+            const enteredName = this.value.trim();
+
+            if (enteredName.length === 0) {
+                resetNameValidation();
+                return;
+            }
+
+            // Validate name against user's registered name
+            if (validateNameMatch(enteredName, userFullName)) {
+                // Valid name
+                isNameValid = true;
+                this.className = "w-full px-4 py-3 pr-12 border border-green-500 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all duration-300";
+                nameStatusIcon.innerHTML = '<i data-feather="check-circle" class="w-5 h-5 text-green-600"></i>';
+                nameStatusText.textContent = 'Name matches your account';
+                nameStatusText.className = 'text-xs text-green-600 mt-1';
+            } else {
+                // Invalid name
+                isNameValid = false;
+                this.className = "w-full px-4 py-3 pr-12 border border-red-500 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all duration-300";
+                nameStatusIcon.innerHTML = '<i data-feather="x-circle" class="w-5 h-5 text-red-600"></i>';
+                nameStatusText.textContent = 'Name must match your Beta Bank account name';
+                nameStatusText.className = 'text-xs text-red-600 mt-1';
+            }
+
+            feather.replace();
+            updateContinueButton();
+        });
+
+        // Function to validate name match
+        function validateNameMatch(enteredName, registeredName) {
+            if (!enteredName || !registeredName) return false;
+
+            // Convert to lowercase and split into words
+            const enteredWords = enteredName.toLowerCase().split(/\s+/).filter(word => word.length > 0);
+            const registeredWords = registeredName.toLowerCase().split(/\s+/).filter(word => word.length > 0);
+
+            // If entered name has more words than registered, it's invalid
+            if (enteredWords.length > registeredWords.length) return false;
+
+            // Check if all entered words exist in registered name
+            return enteredWords.every(enteredWord =>
+                registeredWords.some(registeredWord =>
+                    registeredWord.includes(enteredWord) || enteredWord.includes(registeredWord)
+                )
+            );
+        }
+
+        // Function to reset name validation
+        function resetNameValidation() {
+            isNameValid = false;
+            accountNameInput.className = "w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all duration-300";
+            nameStatusIcon.innerHTML = '<i data-feather="user" class="w-5 h-5 text-gray-400"></i>';
+            nameStatusText.textContent = 'Must match the name on your Beta Bank account';
+            nameStatusText.className = 'text-xs text-gray-500 mt-1';
+            feather.replace();
+        }
+
+        // Real-time amount validation
+        amountInput.addEventListener('input', function () {
+            const amount = parseFloat(this.value) || 0;
+
+            if (amount > availableBalance) {
+                amountError.classList.remove('hidden');
+                this.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+                this.classList.remove('border-gray-300', 'focus:ring-red-500', 'focus:border-red-500');
+            } else if (amount > 0) {
+                amountError.classList.add('hidden');
+                this.classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+                this.classList.add('border-gray-300', 'focus:ring-red-500', 'focus:border-red-500');
+            } else {
+                amountError.classList.add('hidden');
+                this.classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+                this.classList.add('border-gray-300', 'focus:ring-red-500', 'focus:border-red-500');
+            }
+
+            updateContinueButton();
+        });
+
+        // Function to update continue button
+        function updateContinueButton() {
+            const accountNumber = document.getElementById('accountNumber').value.trim();
+            const amount = parseFloat(amountInput.value) || 0;
+
+            const isValid = isNameValid && accountNumber && amount > 0 && amount <= availableBalance;
+            continueBtn.disabled = !isValid;
+        }
+
+        // Quick amount buttons
+        document.querySelectorAll('.quick-amount').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const amount = this.dataset.amount;
+                amountInput.value = amount;
+                amountInput.dispatchEvent(new Event('input'));
+            });
+        });
+
+        // Account number input listener
+        document.getElementById('accountNumber').addEventListener('input', updateContinueButton);
+
+        // PIN validation
+        let pinValue = '';
+        const maxPinLength = 6;
+
+        // Update PIN display with real-time validation
+        function updatePinDisplay() {
+            const customerPinInput = document.getElementById('customerPin');
+            const pinDots = document.querySelectorAll('.pin-dot');
+
+            // Update input display
+            customerPinInput.value = '•'.repeat(pinValue.length);
+
+            // Update pin dots
+            pinDots.forEach((dot, index) => {
+                if (index < pinValue.length) {
+                    dot.classList.remove('border-gray-300');
+                    dot.classList.add('bg-red-500', 'border-red-500');
+                } else {
+                    dot.classList.remove('bg-red-500', 'border-red-500', 'bg-green-500', 'border-green-500');
+                    dot.classList.add('border-gray-300');
+                }
+            });
+
+            // Update status based on PIN length
+            if (pinValue.length === 0) {
+                customerPinInput.className = "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer";
+                pinStatusIcon.innerHTML = '<i data-feather="shield" class="w-5 h-5 text-gray-400"></i>';
+                pinStatusText.textContent = 'Enter your 6-digit Customer ID PIN';
+                pinStatusText.className = 'text-sm text-gray-500';
+            } else if (pinValue.length < 6) {
+                customerPinInput.className = "w-full px-4 py-3 border border-red-400 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer";
+                pinStatusIcon.innerHTML = '<i data-feather="edit-3" class="w-5 h-5 text-red-500"></i>';
+                pinStatusText.textContent = `${pinValue.length}/6 digits entered`;
+                pinStatusText.className = 'text-sm text-red-600';
+            } else if (pinValue.length === 6) {
+                // Validate PIN in real-time
+                validatePinRealTime();
+            }
+
+            // Enable/disable verify button
+            verifyBtn.disabled = pinValue.length !== maxPinLength;
+            feather.replace();
+        }
+
+        // Real-time PIN validation (similar to transfer page)
+        function validatePinRealTime() {
+            const customerPinInput = document.getElementById('customerPin');
+            const pinDots = document.querySelectorAll('.pin-dot');
+
+            // Show checking state first
+            customerPinInput.className = "w-full px-4 py-3 border border-yellow-400 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer";
+            pinStatusIcon.innerHTML = '<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-yellow-600"></div>';
+            pinStatusText.textContent = 'Validating PIN...';
+            pinStatusText.className = 'text-sm text-yellow-600';
+
+            // Simulate PIN validation (replace with actual API call)
+            setTimeout(() => {
+                // For demo - replace with actual PIN verification
+                if (pinValue === '123456') {
+                    // Valid PIN
+                    customerPinInput.className = "w-full px-4 py-3 border border-green-500 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer";
+                    pinStatusIcon.innerHTML = '<i data-feather="check-circle" class="w-5 h-5 text-green-600"></i>';
+                    pinStatusText.textContent = 'PIN verified successfully';
+                    pinStatusText.className = 'text-sm text-green-600';
+
+                    // Update dots to green
+                    pinDots.forEach(dot => {
+                        dot.classList.remove('bg-red-500', 'border-red-500');
+                        dot.classList.add('bg-green-500', 'border-green-500');
+                    });
+                } else {
+                    // Invalid PIN
+                    customerPinInput.className = "w-full px-4 py-3 border border-red-500 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all duration-300 text-center text-2xl letter-spacing-wide cursor-pointer";
+                    pinStatusIcon.innerHTML = '<i data-feather="x-circle" class="w-5 h-5 text-red-600"></i>';
+                    pinStatusText.textContent = 'Invalid PIN - Please check and try again';
+                    pinStatusText.className = 'text-sm text-red-600';
+
+                    // Update dots to red
+                    pinDots.forEach(dot => {
+                        dot.classList.remove('bg-red-500', 'border-red-500');
+                        dot.classList.add('bg-red-500', 'border-red-500');
+                    });
+
+                    // Auto-clear PIN after 2 seconds for retry
+                    setTimeout(() => {
+                        clearPin();
+                    }, 2000);
+                }
+                feather.replace();
+            }, 1000);
+        }
+
+        // Keypad functionality
+        document.querySelectorAll('.keypad-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const digit = this.dataset.digit;
+                if (digit && pinValue.length < maxPinLength) {
+                    pinValue += digit;
+                    updatePinDisplay();
+
+                    // Add visual feedback
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 100);
+                }
+            });
+        });
+
+        // Delete button functionality
+        document.getElementById('deleteBtn').addEventListener('click', function () {
+            if (pinValue.length > 0) {
+                pinValue = pinValue.slice(0, -1);
+                updatePinDisplay();
+
+                // Add visual feedback
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 100);
+            }
+        });
+
+        // Clear PIN value
+        function clearPin() {
+            pinValue = '';
+            updatePinDisplay();
+        }
+
+        // Form submission
+        betaWithdrawForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            if (isNameValid && validateForm()) {
+                // Store withdrawal data
+                withdrawalData = {
+                    accountName: accountNameInput.value.trim(),
+                    accountNumber: document.getElementById('accountNumber').value.trim(),
+                    amount: parseFloat(amountInput.value)
+                };
+
+                // Update summary
+                document.getElementById('summaryName').textContent = withdrawalData.accountName;
+                document.getElementById('summaryAccount').textContent = withdrawalData.accountNumber;
+                document.getElementById('summaryAmount').textContent = `$${withdrawalData.amount.toFixed(2)}`;
+
+                // Show PIN verification
+                showPage('pinVerification');
+            }
+        });
+
+        // Form validation
+        function validateForm() {
+            const accountNumber = document.getElementById('accountNumber').value.trim();
+            const amount = parseFloat(amountInput.value) || 0;
+
+            return isNameValid && accountNumber && amount > 0 && amount <= availableBalance;
+        }
+
+        // PIN verification
+        verifyBtn.addEventListener('click', function () {
+            if (pinValue.length === 6) {
+                // PIN already validated in real-time, proceed with withdrawal
+                verifyBtn.textContent = 'Processing Withdrawal...';
+                verifyBtn.disabled = true;
+
+                // Simulate withdrawal processing
+                setTimeout(() => {
+                    showSuccessPage();
+                }, 2000);
+            }
+        });
+
+        // Show success page
+        function showSuccessPage() {
+            // Generate receipt data
+            const now = new Date();
+            const receiptId = 'WTH' + Math.random().toString(36).substr(2, 9).toUpperCase();
+
+            document.getElementById('receiptDate').textContent = now.toLocaleDateString() + ' at ' + now.toLocaleTimeString();
+            document.getElementById('receiptId').textContent = 'Transaction ID: ' + receiptId;
+            document.getElementById('receiptName').textContent = withdrawalData.accountName;
+            document.getElementById('receiptAccount').textContent = withdrawalData.accountNumber;
+            document.getElementById('receiptAmount').textContent = `$${withdrawalData.amount.toFixed(2)}`;
+
+            showPage('successPage');
+        }
+
+        // Page navigation
+        function showPage(pageId) {
+            [withdrawalForm, pinVerification, successPage].forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        // Navigation buttons
+        document.getElementById('backButton').addEventListener('click', () => {
+            window.location.href = '{% url "banking:dashboard" %}';
+        });
+
+        document.getElementById('backToPinForm').addEventListener('click', () => {
+            showPage('withdrawalForm');
+        });
+
+        document.getElementById('newWithdrawal').addEventListener('click', () => {
+            // Reset form
+            betaWithdrawForm.reset();
+            resetNameValidation();
+            continueBtn.disabled = true;
+            clearPin();
+            amountError.classList.add('hidden');
+            showPage('withdrawalForm');
+        });
+
+        document.getElementById('backToDashboard').addEventListener('click', () => {
+            window.location.href = '{% url "banking:dashboard" %}';
+        });
+
+        document.getElementById('shareReceipt').addEventListener('click', () => {
+            // Simulate share functionality
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Beta Bank Withdrawal Receipt',
+                    text: `Withdrawal of $${withdrawalData.amount.toFixed(2)} to ${withdrawalData.accountName} completed successfully.`,
+                });
+            } else {
+                const receiptText = `BETA BANK WITHDRAWAL RECEIPT\n\nTransaction ID: ${document.getElementById('receiptId').textContent}\nAmount: $${withdrawalData.amount.toFixed(2)}\nTo: ${withdrawalData.accountName}\nAccount: ${withdrawalData.accountNumber}\n\nThank you for using Beta Bank!`;
+
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(receiptText).then(() => {
+                        alert('Receipt details copied to clipboard!');
+                    });
+                } else {
+                    alert('Receipt sharing functionality would be implemented here.');
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

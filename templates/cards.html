@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beta Bank Cards</title>
+    <!-- Google Fonts - Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'montserrat': ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 2s linear infinite',
+                        'pulse-scale': 'pulseScale 1.5s ease-in-out infinite',
+                        'loading-dots': 'loadingDots 1.4s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in',
+                    },
+                    keyframes: {
+                        pulseScale: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.1)', opacity: '0.8' }
+                        },
+                        loadingDots: {
+                            '0%, 20%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.2)', opacity: '0.7' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        /* Fix blurry text during animations */
+        .card-element {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            backface-visibility: hidden;
+            perspective: 1000px;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+        
+        .card-element * {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+    </style>
+</head>
+<body class="font-montserrat bg-gray-50">
+    <!-- Universal Loading Screen -->
+    <div id="universalLoader" class="fixed inset-0 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 flex items-center justify-center z-[60]">
+        <div class="text-center text-white">
+            <!-- Loading Spinner -->
+            <div class="relative w-20 h-20 mx-auto mb-6">
+                <!-- Outer Ring -->
+                <div class="absolute inset-0 border-4 border-white/20 rounded-full"></div>
+                <!-- Spinning Ring -->
+                <div class="absolute inset-0 border-4 border-transparent border-t-white rounded-full animate-spin-slow"></div>
+                <!-- Inner Pulsing Circle -->
+                <div class="absolute inset-2 bg-white/10 rounded-full animate-pulse-scale flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">B</span>
+                </div>
+            </div>
+            
+            <!-- Loading Text -->
+            <h2 class="text-xl font-semibold mb-4">Beta Bank</h2>
+            <p class="text-blue-200 mb-6">Loading your cards...</p>
+            
+            <!-- Loading Dots -->
+            <div class="flex justify-center space-x-2">
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.2s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.4s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.6s;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="min-h-screen max-w-md mx-auto bg-white relative main-content">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-6 text-white">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <button id="backButton" class="p-2 mr-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                        <i data-feather="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <h1 class="text-xl font-semibold">My Cards</h1>
+                </div>
+                <button id="addCardBtn" class="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                    <i data-feather="plus" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="mt-4 text-center">
+                <p class="text-blue-100 text-sm">Total Balance</p>
+                <h2 class="text-2xl font-bold" id="totalBalance">$15,250.45</h2>
+            </div>
+        </header>
+
+        <!-- Cards Wallet Container -->
+        <div class="px-4 py-6 pb-24">
+            <!-- Card Selector -->
+            <div class="mb-6">
+                <div id="cardStack" class="relative h-48 mb-4">
+                    <!-- Cards will be dynamically inserted here -->
+                </div>
+                
+                <!-- Card Dots Indicator -->
+                <div id="cardDots" class="flex justify-center space-x-2 mb-4">
+                    <!-- Dots will be dynamically inserted here -->
+                </div>
+                
+                <!-- Selected Card Info -->
+                <div id="selectedCardInfo" class="bg-gray-50 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-semibold text-gray-800" id="cardName">Primary Card</h3>
+                        <span class="text-xs text-gray-500" id="cardType">Virtual</span>
+                    </div>
+                    <p class="text-2xl font-bold text-blue-600 mb-1" id="cardBalance">$2,850.45</p>
+                    <p class="text-sm text-gray-500" id="cardNumber">•••• •••• •••• 4532</p>
+                </div>
+            </div>
+
+            <!-- Card Actions -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <button id="addMoneyBtn" class="bg-blue-600 text-white p-4 rounded-xl hover:bg-blue-700 transition-colors">
+                    <div class="flex flex-col items-center">
+                        <i data-feather="plus-circle" class="w-6 h-6 mb-2"></i>
+                        <span class="text-sm font-medium">Add Money</span>
+                    </div>
+                </button>
+                <button id="withdrawMoneyBtn" class="bg-red-600 text-white p-4 rounded-xl hover:bg-red-700 transition-colors">
+                    <div class="flex flex-col items-center">
+                        <i data-feather="minus-circle" class="w-6 h-6 mb-2"></i>
+                        <span class="text-sm font-medium">Withdraw</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Card Management -->
+            <div class="space-y-4">
+                <h3 class="font-semibold text-gray-800">Card Management</h3>
+                
+                <button id="cardSettingsBtn" class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center mr-3">
+                            <i data-feather="settings" class="w-5 h-5 text-gray-600"></i>
+                        </div>
+                        <div class="text-left flex-1">
+                            <p class="font-medium text-gray-800">Card Settings</p>
+                            <p class="text-sm text-gray-500">Manage limits, PIN, and security</p>
+                        </div>
+                        <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                </button>
+                
+                <button id="transactionHistoryBtn" class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                            <i data-feather="list" class="w-5 h-5 text-blue-600"></i>
+                        </div>
+                        <div class="text-left flex-1">
+                            <p class="font-medium text-gray-800">Transaction History</p>
+                            <p class="text-sm text-gray-500">View recent transactions</p>
+                        </div>
+                        <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                </button>
+                
+                <button id="deleteCardBtn" class="w-full bg-white p-4 rounded-xl shadow-sm border border-red-200 hover:shadow-md transition-shadow">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                            <i data-feather="trash-2" class="w-5 h-5 text-red-600"></i>
+                        </div>
+                        <div class="text-left flex-1">
+                            <p class="font-medium text-red-800">Delete Card</p>
+                            <p class="text-sm text-red-500">Permanently remove this card</p>
+                        </div>
+                        <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Create New Card Modal -->
+        <div id="createCardModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+            <div class="bg-white rounded-lg p-6 mx-4 max-w-sm w-full">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="credit-card" class="w-8 h-8 text-blue-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Create New Card</h3>
+                    <p class="text-gray-600 text-sm">Choose a card type to create</p>
+                </div>
+                
+                <div class="space-y-3 mb-6">
+                    <button class="card-type-option w-full bg-blue-50 border border-blue-200 rounded-lg p-4 hover:bg-blue-100 transition-colors" data-type="virtual">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="smartphone" class="w-5 h-5 text-blue-600"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-800">Virtual Card</p>
+                                <p class="text-sm text-gray-500">Instant digital card</p>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button class="card-type-option w-full bg-purple-50 border border-purple-200 rounded-lg p-4 hover:bg-purple-100 transition-colors" data-type="physical">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="credit-card" class="w-5 h-5 text-purple-600"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-800">Physical Card</p>
+                                <p class="text-sm text-gray-500">Shipped to your address</p>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button id="cancelCreateCard" class="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors">
+                        Cancel
+                    </button>
+                    <button id="confirmCreateCard" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors" disabled>
+                        Create Card
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Money Modal -->
+        <div id="addMoneyModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+            <div class="bg-white rounded-lg p-6 mx-4 max-w-sm w-full">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="plus-circle" class="w-8 h-8 text-green-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Add Money to Card</h3>
+                    <p class="text-gray-600 text-sm">Transfer from main account</p>
+                </div>
+                
+                <form id="addMoneyForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-3 text-gray-500 font-medium">$</span>
+                            <input 
+                                type="number" 
+                                id="addAmount" 
+                                placeholder="0.00"
+                                step="0.01"
+                                min="1"
+                                max="12450.80"
+                                class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-colors"
+                                required
+                            >
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Available: $12,450.80</p>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button type="button" id="cancelAddMoney" class="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                            Add Money
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Withdraw Money Modal -->
+        <div id="withdrawMoneyModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+            <div class="bg-white rounded-lg p-6 mx-4 max-w-sm w-full">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="minus-circle" class="w-8 h-8 text-red-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Withdraw from Card</h3>
+                    <p class="text-gray-600 text-sm">Transfer to main account</p>
+                </div>
+                
+                <form id="withdrawMoneyForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-3 text-gray-500 font-medium">$</span>
+                            <input 
+                                type="number" 
+                                id="withdrawAmount" 
+                                placeholder="0.00"
+                                step="0.01"
+                                min="1"
+                                class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-colors"
+                                required
+                            >
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1" id="cardAvailable">Available: $2,850.45</p>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button type="button" id="cancelWithdrawMoney" class="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">
+                            Withdraw
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Delete Card Confirmation Modal -->
+        <div id="deleteCardModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+            <div class="bg-white rounded-lg p-6 mx-4 max-w-sm w-full">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="alert-triangle" class="w-8 h-8 text-red-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Delete Card</h3>
+                    <p class="text-gray-600 text-sm">Are you sure you want to delete this card? This action cannot be undone.</p>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button id="cancelDeleteCard" class="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors">
+                        Cancel
+                    </button>
+                    <button id="confirmDeleteCard" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-4 py-2">
+            <div class="flex justify-around">
+                <a href="dashboard.html" class="flex flex-col items-center py-2 px-3 text-gray-500 hover:text-blue-600 transition-colors">
+                    <i data-feather="home" class="w-5 h-5 mb-1"></i>
+                    <span class="text-xs">Home</span>
+                </a>
+                <a href="#" class="flex flex-col items-center py-2 px-3 text-blue-600">
+                    <i data-feather="credit-card" class="w-5 h-5 mb-1"></i>
+                    <span class="text-xs">Cards</span>
+                </a>
+                <a href="#" class="flex flex-col items-center py-2 px-3 text-gray-500 hover:text-blue-600 transition-colors">
+                    <i data-feather="bar-chart-2" class="w-5 h-5 mb-1"></i>
+                    <span class="text-xs">Analytics</span>
+                </a>
+                <a href="#" class="flex flex-col items-center py-2 px-3 text-gray-500 hover:text-blue-600 transition-colors">
+                    <i data-feather="user" class="w-5 h-5 mb-1"></i>
+                    <span class="text-xs">Profile</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <script src="../assets/javascript/main.js"></script>
+    <script>
+        // Initialize Feather icons
+        feather.replace();
+        
+        // Universal loading screen functionality
+        setTimeout(() => {
+            document.getElementById('universalLoader').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('universalLoader').style.display = 'none';
+                // Add fade-in animation to main content
+                document.querySelector('.main-content').classList.add('animate-fade-in');
+            }, 500);
+        }, 1500); // Show universal loader for 1.5 seconds
+
+        // Card data
+        let cards = [
+            {
+                id: 1,
+                name: "Primary Card",
+                type: "Virtual",
+                balance: 2850.45,
+                number: "4532 1234 5678 9012",
+                color: "blue",
+                gradient: "from-blue-500 to-blue-600"
+            },
+            {
+                id: 2,
+                name: "Shopping Card",
+                type: "Physical",
+                balance: 1205.30,
+                number: "5678 9012 3456 7890",
+                color: "purple",
+                gradient: "from-purple-500 to-purple-600"
+            },
+            {
+                id: 3,
+                name: "Travel Card",
+                type: "Virtual",
+                balance: 850.00,
+                number: "9012 3456 7890 1234",
+                color: "green",
+                gradient: "from-green-500 to-green-600"
+            }
+        ];
+
+        let currentCardIndex = 0;
+        let selectedCardType = '';
+
+        // DOM elements
+        const cardStack = document.getElementById('cardStack');
+        const cardDots = document.getElementById('cardDots');
+        const createCardModal = document.getElementById('createCardModal');
+        const addMoneyModal = document.getElementById('addMoneyModal');
+        const withdrawMoneyModal = document.getElementById('withdrawMoneyModal');
+        const deleteCardModal = document.getElementById('deleteCardModal');
+
+        // Initialize page
+        function init() {
+            renderCards();
+            updateSelectedCardInfo();
+            updateTotalBalance();
+        }
+
+        // Render cards in wallet stack
+        function renderCards() {
+            cardStack.innerHTML = '';
+            cardDots.innerHTML = '';
+
+            if (cards.length === 0) {
+                cardStack.innerHTML = `
+                    <div class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-xl border-2 border-dashed border-gray-300">
+                        <div class="text-center">
+                            <i data-feather="credit-card" class="w-12 h-12 text-gray-400 mx-auto mb-2"></i>
+                            <p class="text-gray-500">No cards yet</p>
+                            <p class="text-sm text-gray-400">Add your first card</p>
+                        </div>
+                    </div>
+                `;
+                feather.replace();
+                return;
+            }
+
+            cards.forEach((card, index) => {
+                // Create card element
+                const cardElement = document.createElement('div');
+                cardElement.className = `card-element absolute w-full h-full bg-gradient-to-r ${card.gradient} rounded-xl shadow-lg text-white cursor-pointer transition-all duration-300 transform`;
+                
+                // Fix z-index to show current card on top
+                if (index === currentCardIndex) {
+                    cardElement.style.zIndex = 100;
+                    cardElement.style.transform = 'translateX(0) scale(1)';
+                    cardElement.style.opacity = '1';
+                    cardElement.style.filter = 'none';
+                } else if (index < currentCardIndex) {
+                    cardElement.style.zIndex = 50 - index;
+                    cardElement.style.transform = 'translateX(-30px) scale(0.9)';
+                    cardElement.style.opacity = '1';
+                    cardElement.style.filter = 'brightness(0.7)';
+                } else {
+                    cardElement.style.zIndex = 50 - index;
+                    cardElement.style.transform = 'translateX(30px) scale(0.9)';
+                    cardElement.style.opacity = '1';
+                    cardElement.style.filter = 'brightness(0.7)';
+                }
+
+                cardElement.innerHTML = `
+                    <div class="p-4 h-full flex flex-col justify-between">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-white/80 text-sm">${card.name}</p>
+                                <p class="text-white/60 text-xs">${card.type}</p>
+                            </div>
+                            <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                                <span class="text-white font-bold text-sm">B</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold mb-2">$${card.balance.toFixed(2)}</p>
+                            <p class="text-white/80 text-sm font-mono">•••• •••• •••• ${card.number.slice(-4)}</p>
+                        </div>
+                    </div>
+                `;
+
+                cardElement.addEventListener('click', () => {
+                    currentCardIndex = index;
+                    renderCards();
+                    updateSelectedCardInfo();
+                });
+
+                cardStack.appendChild(cardElement);
+
+                // Create dot indicator
+                const dot = document.createElement('div');
+                dot.className = `w-2 h-2 rounded-full transition-colors cursor-pointer ${
+                    index === currentCardIndex ? 'bg-blue-600' : 'bg-gray-300'
+                }`;
+                dot.addEventListener('click', () => {
+                    currentCardIndex = index;
+                    renderCards();
+                    updateSelectedCardInfo();
+                });
+                cardDots.appendChild(dot);
+            });
+
+            feather.replace();
+        }
+
+        // Update selected card info
+        function updateSelectedCardInfo() {
+            if (cards.length === 0) {
+                document.getElementById('selectedCardInfo').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('selectedCardInfo').style.display = 'block';
+            const currentCard = cards[currentCardIndex];
+            document.getElementById('cardName').textContent = currentCard.name;
+            document.getElementById('cardType').textContent = currentCard.type;
+            document.getElementById('cardBalance').textContent = `$${currentCard.balance.toFixed(2)}`;
+            document.getElementById('cardNumber').textContent = `•••• •••• •••• ${currentCard.number.slice(-4)}`;
+            document.getElementById('cardAvailable').textContent = `Available: $${currentCard.balance.toFixed(2)}`;
+            
+            // Update withdraw max amount
+            document.getElementById('withdrawAmount').max = currentCard.balance;
+        }
+
+        // Update total balance
+        function updateTotalBalance() {
+            const total = cards.reduce((sum, card) => sum + card.balance, 0);
+            document.getElementById('totalBalance').textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Modal functions
+        function openModal(modal) {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modal) {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Event listeners
+        document.getElementById('backButton').addEventListener('click', () => {
+            window.history.back();
+        });
+
+        document.getElementById('addCardBtn').addEventListener('click', () => {
+            openModal(createCardModal);
+        });
+
+        document.getElementById('addMoneyBtn').addEventListener('click', () => {
+            if (cards.length === 0) {
+                alert('Please create a card first');
+                return;
+            }
+            openModal(addMoneyModal);
+        });
+
+        document.getElementById('withdrawMoneyBtn').addEventListener('click', () => {
+            if (cards.length === 0) {
+                alert('Please create a card first');
+                return;
+            }
+            openModal(withdrawMoneyModal);
+        });
+
+        document.getElementById('deleteCardBtn').addEventListener('click', () => {
+            if (cards.length === 0) {
+                alert('No cards to delete');
+                return;
+            }
+            openModal(deleteCardModal);
+        });
+
+        // Create card modal
+        document.querySelectorAll('.card-type-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.card-type-option').forEach(opt => {
+                    opt.classList.remove('ring-2', 'ring-blue-500');
+                });
+                this.classList.add('ring-2', 'ring-blue-500');
+                selectedCardType = this.dataset.type;
+                document.getElementById('confirmCreateCard').disabled = false;
+            });
+        });
+
+        document.getElementById('cancelCreateCard').addEventListener('click', () => {
+            closeModal(createCardModal);
+            selectedCardType = '';
+            document.getElementById('confirmCreateCard').disabled = true;
+            document.querySelectorAll('.card-type-option').forEach(opt => {
+                opt.classList.remove('ring-2', 'ring-blue-500');
+            });
+        });
+
+        document.getElementById('confirmCreateCard').addEventListener('click', () => {
+            const colors = ['blue', 'purple', 'green', 'red', 'indigo', 'pink'];
+            const gradients = [
+                'from-blue-500 to-blue-600',
+                'from-purple-500 to-purple-600',
+                'from-green-500 to-green-600',
+                'from-red-500 to-red-600',
+                'from-indigo-500 to-indigo-600',
+                'from-pink-500 to-pink-600'
+            ];
+            
+            const colorIndex = cards.length % colors.length;
+            const newCard = {
+                id: Date.now(),
+                name: `${selectedCardType === 'virtual' ? 'Virtual' : 'Physical'} Card ${cards.length + 1}`,
+                type: selectedCardType === 'virtual' ? 'Virtual' : 'Physical',
+                balance: 0,
+                number: `${Math.floor(Math.random() * 9000) + 1000} ${Math.floor(Math.random() * 9000) + 1000} ${Math.floor(Math.random() * 9000) + 1000} ${Math.floor(Math.random() * 9000) + 1000}`,
+                color: colors[colorIndex],
+                gradient: gradients[colorIndex]
+            };
+
+            cards.push(newCard);
+            currentCardIndex = cards.length - 1;
+            renderCards();
+            updateSelectedCardInfo();
+            updateTotalBalance();
+            closeModal(createCardModal);
+            selectedCardType = '';
+            document.getElementById('confirmCreateCard').disabled = true;
+            document.querySelectorAll('.card-type-option').forEach(opt => {
+                opt.classList.remove('ring-2', 'ring-blue-500');
+            });
+        });
+
+        // Add money modal
+        document.getElementById('cancelAddMoney').addEventListener('click', () => {
+            closeModal(addMoneyModal);
+            document.getElementById('addMoneyForm').reset();
+        });
+
+        document.getElementById('addMoneyForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('addAmount').value);
+            if (amount > 0 && amount <= 12450.80) {
+                cards[currentCardIndex].balance += amount;
+                updateSelectedCardInfo();
+                updateTotalBalance();
+                renderCards();
+                closeModal(addMoneyModal);
+                document.getElementById('addMoneyForm').reset();
+                alert(`$${amount.toFixed(2)} added to card successfully!`);
+            }
+        });
+
+        // Withdraw money modal
+        document.getElementById('cancelWithdrawMoney').addEventListener('click', () => {
+            closeModal(withdrawMoneyModal);
+            document.getElementById('withdrawMoneyForm').reset();
+        });
+
+        document.getElementById('withdrawMoneyForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const currentCard = cards[currentCardIndex];
+            if (amount > 0 && amount <= currentCard.balance) {
+                cards[currentCardIndex].balance -= amount;
+                updateSelectedCardInfo();
+                updateTotalBalance();
+                renderCards();
+                closeModal(withdrawMoneyModal);
+                document.getElementById('withdrawMoneyForm').reset();
+                alert(`$${amount.toFixed(2)} withdrawn from card successfully!`);
+            }
+        });
+
+        // Delete card modal
+        document.getElementById('cancelDeleteCard').addEventListener('click', () => {
+            closeModal(deleteCardModal);
+        });
+
+        document.getElementById('confirmDeleteCard').addEventListener('click', () => {
+            cards.splice(currentCardIndex, 1);
+            if (currentCardIndex >= cards.length) {
+                currentCardIndex = Math.max(0, cards.length - 1);
+            }
+            renderCards();
+            updateSelectedCardInfo();
+            updateTotalBalance();
+            closeModal(deleteCardModal);
+            alert('Card deleted successfully!');
+        });
+
+        // Close modals when clicking outside
+        [createCardModal, addMoneyModal, withdrawMoneyModal, deleteCardModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal);
+                }
+            });
+        });
+
+        // Initialize page
+        init();
+    </script>
+</body>
+</html>

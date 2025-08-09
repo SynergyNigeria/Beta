@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Beta Bank</title>
+    <!-- Google Fonts - Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'montserrat': ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 2s linear infinite',
+                        'pulse-scale': 'pulseScale 1.5s ease-in-out infinite',
+                        'loading-dots': 'loadingDots 1.4s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in',
+                    },
+                    keyframes: {
+                        pulseScale: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.1)', opacity: '0.8' }
+                        },
+                        loadingDots: {
+                            '0%, 20%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.2)', opacity: '0.7' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="font-montserrat bg-gray-50">
+    <!-- Universal Loading Screen -->
+    <div id="universalLoader"
+        class="fixed inset-0 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 flex items-center justify-center z-[60]">
+        <div class="text-center text-white">
+            <!-- Loading Spinner -->
+            <div class="relative w-20 h-20 mx-auto mb-6">
+                <!-- Outer Ring -->
+                <div class="absolute inset-0 border-4 border-white/20 rounded-full"></div>
+                <!-- Spinning Ring -->
+                <div class="absolute inset-0 border-4 border-transparent border-t-white rounded-full animate-spin-slow">
+                </div>
+                <!-- Inner Pulsing Circle -->
+                <div
+                    class="absolute inset-2 bg-white/10 rounded-full animate-pulse-scale flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">B</span>
+                </div>
+            </div>
+
+            <!-- Loading Text -->
+            <h2 class="text-xl font-semibold mb-4">Beta Bank</h2>
+            <p class="text-blue-200 mb-6">Loading settings...</p>
+
+            <!-- Loading Dots -->
+            <div class="flex justify-center space-x-2">
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.2s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.4s;"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-loading-dots" style="animation-delay: 0.6s;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="min-h-screen max-w-md mx-auto bg-white relative main-content">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-gray-800 to-gray-900 px-4 py-6 text-white">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <button onclick="window.history.back()"
+                        class="p-2 mr-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                        <i data-feather="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <h1 class="text-xl font-semibold">Settings</h1>
+                </div>
+                <button id="notificationBtn" class="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                    <i data-feather="bell" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Settings Content -->
+        <div class="px-4 py-6 pb-24">
+            <!-- Profile Section -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+                <div class="flex items-center mb-4">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                        <i data-feather="user" class="w-8 h-8 text-blue-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-gray-800">{{ user.get_full_name|default:user.username|title }}
+                        </h3>
+                        <p class="text-sm text-gray-500">{{ user.email }}</p>
+                        <p class="text-xs text-green-600">Verified Account</p>
+                    </div>
+                    <button id="editProfileBtn"
+                        class="p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors">
+                        <i data-feather="edit-2" class="w-4 h-4 text-gray-600"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Account Settings -->
+            <div class="mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">Account Settings</h3>
+                <div class="space-y-3">
+                    <button id="personalInfoBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="user" class="w-5 h-5 text-blue-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Personal Information</p>
+                                <p class="text-sm text-gray-500">Update your personal details</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+
+                    <button id="changePasswordBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="lock" class="w-5 h-5 text-green-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Change Password</p>
+                                <p class="text-sm text-gray-500">Update your login password</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+
+                    <button id="changePinBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="shield" class="w-5 h-5 text-yellow-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Change Transaction PIN</p>
+                                <p class="text-sm text-gray-500">Update your 4-digit PIN</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+
+                    <button id="twoFactorBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="smartphone" class="w-5 h-5 text-purple-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Two-Factor Authentication</p>
+                                <p class="text-sm text-gray-500">Enable 2FA for extra security</p>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-xs text-green-600 mr-2">Enabled</span>
+                                <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Privacy & Security -->
+            <div class="mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">Privacy & Security</h3>
+                <div class="space-y-3">
+                    <button id="privacySettingsBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="eye-off" class="w-5 h-5 text-indigo-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Privacy Settings</p>
+                                <p class="text-sm text-gray-500">Control your data visibility</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+
+                    <button id="biometricBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="fingerprint" class="w-5 h-5 text-pink-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Biometric Login</p>
+                                <p class="text-sm text-gray-500">Use fingerprint or face ID</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" checked>
+                                <div
+                                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                                </div>
+                            </label>
+                        </div>
+                    </button>
+
+                    <button id="loginActivityBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="activity" class="w-5 h-5 text-orange-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Login Activity</p>
+                                <p class="text-sm text-gray-500">See recent login attempts</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">Notifications</h3>
+                <div class="space-y-3">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                    <i data-feather="bell" class="w-5 h-5 text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-800">Push Notifications</p>
+                                    <p class="text-sm text-gray-500">Transaction alerts</p>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" checked>
+                                <div
+                                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                    <i data-feather="mail" class="w-5 h-5 text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-800">Email Notifications</p>
+                                    <p class="text-sm text-gray-500">Account updates</p>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer">
+                                <div
+                                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-3">
+                                    <i data-feather="message-square" class="w-5 h-5 text-yellow-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-800">SMS Notifications</p>
+                                    <p class="text-sm text-gray-500">Security alerts</p>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" checked>
+                                <div
+                                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Support -->
+            <div class="mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">Support</h3>
+                <div class="space-y-3">
+                    <button id="helpCenterBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="help-circle" class="w-5 h-5 text-blue-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Help Center</p>
+                                <p class="text-sm text-gray-500">FAQs and tutorials</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+
+                    <button id="contactSupportBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="message-circle" class="w-5 h-5 text-green-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Contact Support</p>
+                                <p class="text-sm text-gray-500">24/7 customer service</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+
+                    <button id="feedbackBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="thumbs-up" class="w-5 h-5 text-purple-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Send Feedback</p>
+                                <p class="text-sm text-gray-500">Help us improve</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- About -->
+            <div class="mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">About</h3>
+                <div class="space-y-3">
+                    <button id="aboutAppBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="info" class="w-5 h-5 text-indigo-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">About Beta Bank</p>
+                                <p class="text-sm text-gray-500">Version 2.1.0</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+
+                    <button id="termsBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="file-text" class="w-5 h-5 text-gray-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Terms & Conditions</p>
+                                <p class="text-sm text-gray-500">Legal information</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+
+                    <button id="privacyPolicyBtn"
+                        class="w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center mr-3">
+                                <i data-feather="shield" class="w-5 h-5 text-gray-600"></i>
+                            </div>
+                            <div class="text-left flex-1">
+                                <p class="font-medium text-gray-800">Privacy Policy</p>
+                                <p class="text-sm text-gray-500">How we use your data</p>
+                            </div>
+                            <i data-feather="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Logout -->
+            <div class="mb-6">
+                <button id="logoutBtn"
+                    class="w-full bg-red-50 border border-red-200 text-red-600 p-4 rounded-xl hover:bg-red-100 transition-colors">
+                    <div class="flex items-center justify-center">
+                        <i data-feather="log-out" class="w-5 h-5 mr-2"></i>
+                        <span class="font-medium">Logout</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Edit Profile Modal -->
+        <div id="editProfileModal"
+            class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+            <div class="bg-white rounded-xl p-6 mx-4 max-w-sm w-full">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="user" class="w-8 h-8 text-blue-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Edit Profile</h3>
+                </div>
+
+                <form id="editProfileForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                        <input type="text" value="{{ user.get_full_name|default:user.username|title }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" value="{{ user.email }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                        <input type="tel" value="+1 (555) 123-4567"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <div class="flex space-x-3 pt-4">
+                        <button type="button" id="cancelEditProfile"
+                            class="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                            class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Logout Confirmation Modal -->
+        <div id="logoutModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+            <div class="bg-white rounded-xl p-6 mx-4 max-w-sm w-full">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="log-out" class="w-8 h-8 text-red-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Logout</h3>
+                    <p class="text-gray-600 text-sm">Are you sure you want to logout?</p>
+                </div>
+
+                <div class="flex space-x-3">
+                    <button id="cancelLogout"
+                        class="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors">
+                        Cancel
+                    </button>
+                    <button id="confirmLogout"
+                        class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav
+            class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-4 py-2">
+            <div class="flex justify-around">
+                <a href="dashboard.html"
+                    class="flex flex-col items-center py-2 px-3 text-gray-500 hover:text-blue-600 transition-colors">
+                    <i data-feather="home" class="w-5 h-5 mb-1"></i>
+                    <span class="text-xs">Home</span>
+                </a>
+                <a href="cards.html"
+                    class="flex flex-col items-center py-2 px-3 text-gray-500 hover:text-blue-600 transition-colors">
+                    <i data-feather="credit-card" class="w-5 h-5 mb-1"></i>
+                    <span class="text-xs">Cards</span>
+                </a>
+                <a href="#"
+                    class="flex flex-col items-center py-2 px-3 text-gray-500 hover:text-blue-600 transition-colors hidden">
+                    <i data-feather="bar-chart-2" class="w-5 h-5 mb-1"></i>
+                    <span class="text-xs">Analytics</span>
+                </a>
+                <a href="#" class="flex flex-col items-center py-2 px-3 text-blue-600">
+                    <i data-feather="settings" class="w-5 h-5 mb-1"></i>
+                    <span class="text-xs">Settings</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // Initialize Feather icons
+        feather.replace();
+
+        // Universal loading screen functionality
+        setTimeout(() => {
+            document.getElementById('universalLoader').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('universalLoader').style.display = 'none';
+                // Add fade-in animation to main content
+                document.querySelector('.main-content').classList.add('animate-fade-in');
+            }, 500);
+        }, 1500); // Show universal loader for 1.5 seconds
+
+        // Modal functions
+        function openModal(modal) {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modal) {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // DOM elements
+        const editProfileModal = document.getElementById('editProfileModal');
+        const logoutModal = document.getElementById('logoutModal');
+
+        // Edit profile functionality
+        document.getElementById('editProfileBtn').addEventListener('click', () => {
+            openModal(editProfileModal);
+        });
+
+        document.getElementById('cancelEditProfile').addEventListener('click', () => {
+            closeModal(editProfileModal);
+        });
+
+        document.getElementById('editProfileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            closeModal(editProfileModal);
+            alert('Profile updated successfully!');
+        });
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            openModal(logoutModal);
+        });
+
+        document.getElementById('cancelLogout').addEventListener('click', () => {
+            closeModal(logoutModal);
+        });
+
+        document.getElementById('confirmLogout').addEventListener('click', () => {
+            closeModal(logoutModal);
+            alert('Logged out successfully!');
+            // Here you would typically redirect to login page
+        });
+
+        // Settings button handlers (placeholder functions)
+        document.getElementById('personalInfoBtn').addEventListener('click', () => {
+            alert('Personal Information settings coming soon!');
+        });
+
+        document.getElementById('changePasswordBtn').addEventListener('click', () => {
+            alert('Change Password feature coming soon!');
+        });
+
+        document.getElementById('changePinBtn').addEventListener('click', () => {
+            alert('Change PIN feature coming soon!');
+        });
+
+        document.getElementById('twoFactorBtn').addEventListener('click', () => {
+            alert('Two-Factor Authentication settings coming soon!');
+        });
+
+        document.getElementById('privacySettingsBtn').addEventListener('click', () => {
+            alert('Privacy Settings coming soon!');
+        });
+
+        document.getElementById('biometricBtn').addEventListener('click', () => {
+            alert('Biometric Login settings coming soon!');
+        });
+
+        document.getElementById('loginActivityBtn').addEventListener('click', () => {
+            alert('Login Activity coming soon!');
+        });
+
+        document.getElementById('helpCenterBtn').addEventListener('click', () => {
+            alert('Help Center coming soon!');
+        });
+
+        document.getElementById('contactSupportBtn').addEventListener('click', () => {
+            alert('Contact Support coming soon!');
+        });
+
+        document.getElementById('feedbackBtn').addEventListener('click', () => {
+            alert('Feedback form coming soon!');
+        });
+
+        document.getElementById('aboutAppBtn').addEventListener('click', () => {
+            alert('About Beta Bank coming soon!');
+        });
+
+        document.getElementById('termsBtn').addEventListener('click', () => {
+            alert('Terms & Conditions coming soon!');
+        });
+
+        document.getElementById('privacyPolicyBtn').addEventListener('click', () => {
+            alert('Privacy Policy coming soon!');
+        });
+
+        // Close modals when clicking outside
+        [editProfileModal, logoutModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal);
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
